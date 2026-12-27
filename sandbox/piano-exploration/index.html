@@ -802,7 +802,7 @@ class SongPlugin {
       L.log('song_key_swap', swap);
     }
     setBg(kind);
-    display.innerHTML = `<div class="playhead" style="margin-bottom:16px"><p><b>Make sure to play the song all the way through at least once, as well as you can.</b></p><span class="clock" id="clock">${fmtTime(T)}</span></div>
+    display.innerHTML = `<div class="playhead" style="margin-bottom:16px"><p><b>Make sure to try to perform the song all the way through at least once, as well as you can.</b></p><span class="clock" id="clock">${fmtTime(T)}</span></div>
       <div class="panel target"><button class="btn playbig" id="listen" aria-label="listen">▶</button>
         <div class="meta"><h2>${esc(SONG_BANK[sid].title)}</h2><div class="timerbar" id="lp"><div style="width:0%"></div></div></div></div>
       <div class="center"><div id="pw"></div>
@@ -1160,7 +1160,7 @@ timeline.push({ type: SneakPeekPlugin });          // "here are the songs you co
 if (START === 'intro') {
   timeline.push(screen(`<h1>Part 1: Try out the pianos</h1>
     <p>Four pianos are in this room. Click each one to unlock it.</p>
-    <p>Then, you'll have <b>${fmtMinutes(CONFIG.EXPLORE_S)}</b> to learn how to use each of them.</p>
+    <p>Then, you'll have <b>${fmtMinutes(CONFIG.EXPLORE_S)}</b> of free play to learn how to use each of them.</p>
     <p>You'll use the pianos to play songs later.</p>`, { phase: 'part1_intro', lock_s: 5 }));
   TOUR_ORDER.forEach((k, i) => timeline.push({ type: TourPlugin, kind: k, tour_index: i }));
   timeline.push({ type: ExplorePlugin, duration_s: CONFIG.EXPLORE_S, initial: TOUR_ORDER[TOUR_ORDER.length - 1] });
@@ -1169,7 +1169,7 @@ if (START === 'intro') {
 if (START === 'intro' || START === 'part2') {
   timeline.push(screen(`<h1>Part 2: Showtime!</h1>
     <p>Listen to the target song, then try to play it.</p>
-    <p><b>Make sure to play the song all the way through at least once, as well as you can.</b></p>`, { button: "Let's go", phase: 'part2_intro', lock_s: 5 }));
+    <p><b>Make sure to try to perform the song all the way through at least once, as well as you can.</b></p>`, { button: "Let's go", phase: 'part2_intro', lock_s: 5 }));
   let songNo = 1;
   STAGE_ORDER.forEach((k, s) => {
     const id = PIANOS[k].ident;
