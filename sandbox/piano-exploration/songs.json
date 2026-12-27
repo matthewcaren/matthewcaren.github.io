@@ -1,0 +1,18 @@
+{
+  "_how_to_edit": [
+    "Each song needs an id (letters, digits, - or _; no spaces; must be unique), a title (shown to participants), and notes.",
+    "notes: space-separated NOTE:LENGTH. NOTE is one of the 8 keys C4 D4 E4 F4 G4 A4 B4 C5 (C major, white keys only). LENGTH is q (quarter) or h (half); a note with no :LENGTH is a quarter.",
+    "Tempo is 100 bpm (quarter = 0.6 s; set by BPM in the HTML). Keep at least 8 songs: the song piano has 8 keys.",
+    "Outside Part 2 (Part 1 and the survey reminders) the bumpers piano follows these same songs: each time someone opens it, it moves to the next song (random order, looping); the song repeats while it's open."
+  ],
+  "songs": [
+    {"id": "twinkle", "title": "Twinkle Twinkle Little Star", "notes": "C4:q C4:q G4:q G4:q A4:q A4:q G4:h F4:q F4:q E4:q E4:q D4:q D4:q C4:h"},
+    {"id": "mary", "title": "Mary Had a Little Lamb", "notes": "E4:q D4:q C4:q D4:q E4:q E4:q E4:h D4:q D4:q D4:h"},
+    {"id": "jingle", "title": "Jingle Bells", "notes": "E4:q E4:q E4:h E4:q E4:q E4:h E4:q G4:q C4:q D4:q E4:h"},
+    {"id": "frere", "title": "Frère Jacques (Are You Sleeping?)", "notes": "C4:q D4:q E4:q C4:q C4:q D4:q E4:q C4:q E4:q F4:q G4:h E4:q F4:q G4:h"},
+    {"id": "row", "title": "Row, Row, Row Your Boat", "notes": "C4:q C4:q C4:q D4:q E4:h E4:q D4:q E4:q F4:q G4:h"},
+    {"id": "london", "title": "London Bridge Is Falling Down", "notes": "G4:q A4:q G4:q F4:q E4:q F4:q G4:h D4:q E4:q F4:h E4:q F4:q G4:h"},
+    {"id": "ode", "title": "Ode to Joy", "notes": "E4:q E4:q F4:q G4:q G4:q F4:q E4:q D4:q C4:q C4:q D4:q E4:q E4:q D4:q D4:h"},
+    {"id": "joy", "title": "Joy to the World", "notes": "C5:h B4:q A4:q G4:h F4:q E4:q D4:h C4:h"}
+  ]
+}
