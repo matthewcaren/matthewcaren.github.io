@@ -101,7 +101,10 @@ h1{font-size:40px;} h2{font-size:26px;} h3{font-size:18px;}
 .playhead p{margin:0;text-align:left;}
 .clock{font:700 30px var(--head);font-variant-numeric:tabular-nums;}
 /* Playtime piano switcher box */
-.switchbox{border:2px solid var(--ink);border-radius:18px;padding:10px 14px 12px;margin:0 auto 20px;background:#fff;max-width:620px;}
+.switchbox{border:2px solid var(--ink);border-radius:18px;padding:10px 14px 12px;margin:0 auto 20px;background:#fff;width:fit-content;}
+/* the four pianos in their room positions (top-left, top-right, bottom-left, bottom-right) */
+.switchbox .chooser{display:grid;grid-template-columns:repeat(2,auto);gap:4px 40px;justify-content:center;padding:8px 18px;border-radius:10px;
+  background-color:#f1ebe0;background-image:linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px),linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px);background-size:22px 22px;border:6px solid #cdb999;}
 .switchlabel{font:700 15px var(--head);color:var(--ink);text-align:center;margin-bottom:6px;}
 /* gallery chooser */
 .chooser{display:flex;gap:14px;justify-content:center;margin:6px 0 22px;flex-wrap:wrap;}
@@ -160,6 +163,22 @@ textarea:focus,select:focus{outline:3px solid #cfe0ff;border-color:#6aa6ff;}
 .scale .mini .mk{height:24px;}
 .err{color:var(--bad);font-size:15px;min-height:22px;margin-top:10px;}
 .answers .btn{min-width:72px;font-size:20px;}
+/* song intro: titles appear one at a time */
+.songpick .btn.pending{visibility:hidden;}
+.songpick .btn.appear{animation:appear .35s ease-out;}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Playtime: song-list reminder */
+.songhelp{position:fixed;right:20px;bottom:20px;z-index:40;}
+.songhelp .pop{position:absolute;right:0;bottom:56px;width:220px;box-sizing:border-box;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:14px 16px;text-align:left;}
+.songhelp .pop h3{margin:0 0 8px;font-size:16px;}
+.songhelp .pop ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5;}
+.songhelp .pop .x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:20px;line-height:1;cursor:pointer;color:var(--muted);padding:4px;}
+/* yes / no questions */
+.ynrow{display:flex;gap:12px;margin:14px 0 4px;flex-wrap:wrap;}
+.ynrow .btn{min-width:120px;font-size:18px;white-space:nowrap;}
+.ynrow .btn.sel,.ynrow .btn.ghost.sel:not([disabled]):hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+.followup{margin-top:24px;}
+.followup .qtitle{font-size:18px;font-weight:500;}
 </style>
 </head>
 <body>
@@ -171,15 +190,21 @@ textarea:focus,select:focus{outline:3px solid #cfe0ff;border-color:#6aa6ff;}
      ?debug=true          SPACEBAR skips the current screen (rows get skipped: true);
                           timers keep their real lengths
      ?start=part2|survey  jump ahead (debug)
+     ?showtime=blocked-spaced (default) | blocked-massed
+                          Part 2 piano order (see SHOWTIME below)
      ?PROLIFIC_PID=...    stored as participant_id
+   Any of these can also go after # (e.g. #debug&showtime=blocked-massed), for viewers that only pass the hash.
    Data: one jsPsych row per trial; every trial stores an `events` log
    (t = ms from trial start). Final screen offers JSON/CSV + copy.
    ===================================================================== */
-const URLP  = new URLSearchParams(location.search);
+const URLP  = new URLSearchParams(location.search), HASHP = new URLSearchParams(location.hash.slice(1));
+const param = k => URLP.get(k) ?? HASHP.get(k);
 // ?debug=true (self-hosted) or #debug (claude.ai viewer, which passes only the hash): spacebar skips any screen
 // Debug mode looks and behaves exactly like production; the only difference is that SPACEBAR skips the current screen.
-const DEBUG = ['1', 'true'].includes(URLP.get('debug')) || location.hash === '#debug';
-const START = URLP.get('start') || 'intro';
+const DEBUG = ['1', 'true'].includes(URLP.get('debug')) || HASHP.has('debug');
+const START = param('start') || 'intro';
+const SHOWTIME_ORDERS = ['blocked-spaced', 'blocked-massed'];
+const SHOWTIME_ORDER = param('showtime') || 'blocked-spaced';
 
 const CONFIG = {
   BPM: 100,
@@ -190,7 +215,7 @@ const CONFIG = {
   SONGS_PER_PIANO: 2,
   BUMPERS_IDLE_RESET_S: 2.5,                        // bumpers restart the tune after this much silence
   ASYNC_LONG_S: 0.4,                                // async: hold at least this long → half note, else quarter
-  ARTICULATION: 0.92,                               // scheduled notes sound for 92 % of their value
+  NOTE_GAP_S: 0.1,                                  // played-back sequences: each note stops this long before the next one starts
 };
 const BEAT = 60 / CONFIG.BPM;
 
@@ -251,14 +276,28 @@ const PIANOS = {};
 KINDS.forEach((k, i) => PIANOS[k] = { kind: k, ident: identityPerm[i] });
 const ROOM_ORDER  = shuffle(KINDS);          // room positions (TL, TR, BL, BR) and gallery order
 const TOUR_ORDER  = shuffle(KINDS);          // unlock order
-const STAGE_ORDER = shuffle(KINDS);          // Part 2 order
+// Part 2 (Showtime) piano sequence, CONFIG.SONGS_PER_PIANO songs per piano:
+//   blocked-spaced: every piano once in a random order, then again in a new random order (ABCD DBAC);
+//                   no piano twice in a row across a block boundary ("pseudorandomized")
+//   blocked-massed: each piano's songs back to back (AABBCCDD); which piano is A, B, … is random
+function makeShowtimeSequence(order) {
+  if (order === 'blocked-massed') return shuffle(KINDS).flatMap(k => Array(CONFIG.SONGS_PER_PIANO).fill(k));
+  const seq = [];
+  for (let b = 0; b < CONFIG.SONGS_PER_PIANO; b++) {
+    let block;
+    do { block = shuffle(KINDS); } while (seq.length && block[0] === seq[seq.length - 1]);
+    seq.push(...block);
+  }
+  return seq;
+}
+const SHOWTIME_SEQ = makeShowtimeSequence(SHOWTIME_ORDER);
 // song piano: key i plays SONG_KEYMAP[i] (8 random songs from the bank), fixed for the whole session.
 // In a Part 2 trial, if the chosen song isn't on a key, it temporarily replaces the song on one random
 // key for THAT trial only; the base mapping never changes. Each trial logs the mapping it used.
 let SONG_KEYMAP = [];                                  // filled once songs.json has loaded
 let SONG_ORDER = [];                                   // order of the song-choice buttons (random, fixed for the session)
-const PARTICIPANT = URLP.get('PROLIFIC_PID') || ('P' + Math.random().toString(36).slice(2, 10));
-const STATE = { unlocked: new Set(), played: {}, playedOn: {} };   // played: songId -> times chosen; playedOn: piano -> Set of songIds
+const PARTICIPANT = param('PROLIFIC_PID') || ('P' + Math.random().toString(36).slice(2, 10));
+const STATE = { unlocked: new Set(), played: {} };   // played: songId -> times chosen
 if (START !== 'intro') KINDS.forEach(k => STATE.unlocked.add(k));
 
 /* =====================================================================
@@ -327,7 +366,7 @@ const AE = {
 function songToNotes(song, t0, keyOverride) {
   let t = t0; const out = [];
   song.forEach(([k, b]) => {
-    out.push({ key: keyOverride ?? k, midi: CONFIG.KEY_MIDI[k], on: t, off: t + b * BEAT * CONFIG.ARTICULATION });
+    out.push({ key: keyOverride ?? k, midi: CONFIG.KEY_MIDI[k], on: t, off: t + b * BEAT - CONFIG.NOTE_GAP_S });
     t += b * BEAT;
   });
   return out;
@@ -356,6 +395,7 @@ class BaseInstr {
   }
   allOff() { Object.keys(this.held).forEach(k => this.up(+k)); }
   reset() { this.allOff(); }
+  busy() { return Object.keys(this.held).length > 0; }
 }
 
 class BumpersInstr extends BaseInstr {
@@ -386,6 +426,7 @@ class SongInstr {   // one tune at a time; a new key stops the current tune; the
     this.o.log('song_start', { key: i, song_id: id });
   }
   up() {}
+  busy() { return this.lit !== null; }
   _stop(t) {
     if (!this.play) return;
     this.play.stop(t);
@@ -413,13 +454,13 @@ class AsyncInstr {  // silent entry; each note is a quarter or (if held) a half;
   }
   seqNotes(t0 = 0) {   // sequence → timed notes
     let t = t0;
-    return this.buf.map(n => { const b = n.long ? h : q, o = { key: n.key, midi: n.midi, on: t, off: t + b * BEAT * CONFIG.ARTICULATION, beats: b }; t += b * BEAT; return o; });
+    return this.buf.map(n => { const b = n.long ? h : q, o = { key: n.key, midi: n.midi, on: t, off: t + b * BEAT - CONFIG.NOTE_GAP_S, beats: b }; t += b * BEAT; return o; });
   }
   go() {
     this._stopPlay(); Object.keys(this.held).forEach(k => this.up(+k));
     if (!this.buf.length) return 0;
     const notes = this.seqNotes(AE.now + 0.05);
-    this.play = AE.playSeq(notes);
+    this.play = AE.playSeq(notes); this.playUntil = notes[notes.length - 1].off;
     const base = AE.now;
     notes.forEach(n => {
       this.timers.push(setTimeout(() => this.o.light(n.key, true), (n.on - base) * 1000));
@@ -433,6 +474,7 @@ class AsyncInstr {  // silent entry; each note is a quarter or (if held) a half;
     for (let i = 0; i < 8; i++) if (!this.held[i]) this.o.light(i, false);
   }
   clear() { this._stopPlay(); this.buf = []; this.o.marks(this.buf); }
+  busy() { return Object.keys(this.held).length > 0 || (this.play !== null && AE.now < this.playUntil); }
   allOff() { Object.keys(this.held).forEach(k => this.up(+k)); this._stopPlay(); }
   reset() { this.allOff(); this.buf = []; this.o.marks(this.buf); }
 }
@@ -560,16 +602,19 @@ function mountPiano(container, kind, logger, { getTune = null, songForKey = song
 }
 
 /* Room map */
-function renderRoom(container, next, onPick) {
+// mode 'unlock' (Part 1 tours) or 'play' (Part 2: all pianos unlocked, only `next` is clickable;
+// clicks on the other pianos call onOther(kind))
+function renderRoom(container, next, onPick, { mode = 'unlock', onOther = () => {} } = {}) {
   const POS = [[22, 28], [78, 28], [22, 74], [78, 74]];
   const room = el(`<div class="room"><div class="rug"></div><div class="door"></div></div>`);
   ROOM_ORDER.forEach((k, idx) => {
-    const unlocked = STATE.unlocked.has(k);
-    const cls = unlocked ? 'done' : (k === next ? 'next' : 'locked');
-    const tag = unlocked ? '✓ Unlocked' : (k === next ? 'Click to unlock' : 'Locked');
-    const slot = el(`<div class="slot ${cls}" style="left:${POS[idx][0]}%;top:${POS[idx][1]}%">${miniPiano(k)}<div class="tag">${tag}</div></div>`);
+    const unlocked = STATE.unlocked.has(k), play = mode === 'play';
+    const cls = k === next && (play || !unlocked) ? 'next' : (unlocked || play ? 'done' : 'locked');
+    const tag = play ? (k === next ? 'Click to play' : '') : unlocked ? '✓ Unlocked' : (k === next ? 'Click to unlock' : 'Locked');
+    const slot = el(`<div class="slot ${cls}" style="left:${POS[idx][0]}%;top:${POS[idx][1]}%">${miniPiano(k)}<div class="tag"${tag ? '' : ' style="visibility:hidden"'}>${tag || '·'}</div></div>`);
     let picked = false;
     if (k === next) slot.addEventListener('click', () => { if (picked) return; picked = true; onPick(slot); });
+    else if (play) slot.addEventListener('click', () => onOther(k));
     room.appendChild(slot);
   });
   container.appendChild(room);
@@ -618,7 +663,7 @@ class SoundCheckPlugin {
     $('#play').onclick = () => {
       AE.init(); if (playing) return; playing = true; plays++;
       let prev = -1; const t0 = AE.now + 0.1, notes = [];
-      for (let j = 0; j < n; j++) { let k; do { k = Math.floor(Math.random() * 8); } while (k === prev); prev = k; notes.push({ midi: CONFIG.KEY_MIDI[k], on: t0 + j * 0.5, off: t0 + j * 0.5 + 0.35 }); }
+      for (let j = 0; j < n; j++) { let k; do { k = Math.floor(Math.random() * 8); } while (k === prev); prev = k; notes.push({ midi: CONFIG.KEY_MIDI[k], on: t0 + j * 0.5, off: t0 + j * 0.5 + 0.5 - CONFIG.NOTE_GAP_S }); }
       AE.playSeq(notes); L.log('play', { n });
       setTimeout(() => { playing = false; ans.forEach(b => b.disabled = false); }, (n * 0.5 + 0.2) * 1000);
     };
@@ -682,6 +727,26 @@ class TourPlugin {
   }
 }
 
+/* ---- Part 2: before each change of piano, click it in the room ---- */
+class RoomPickPlugin {
+  static info = { name: 'room-pick', parameters: { kind: { type: PT.STRING, default: 'base' }, label: { type: PT.STRING, default: '' }, stage: { type: PT.INT, default: 0 } } };
+  constructor(jsPsych) { this.jsPsych = jsPsych; }
+  trial(display, trial) {
+    const kind = trial.kind, L = makeLogger(), wrong = [];
+    setBg(kind);
+    const data = () => ({ phase: 'stage_intro', piano: kind, identity: PIANOS[kind].ident.id, stage: trial.stage, n_wrong_clicks: wrong.length, wrong_clicks: wrong, events: L.events });
+    display.innerHTML = `<div class="center"><div class="muted" style="font-family:var(--head)">${trial.label}</div>
+      <h2 style="margin:4px 0 14px">Click the ${pName(kind)} to play it</h2></div><div id="roomwrap"></div>`;
+    let t = null;
+    renderRoom(display.querySelector('#roomwrap'), kind, slot => {
+      L.log('pick', { piano: kind }); slot.classList.add('unlockflash');
+      const rt = Math.round(performance.now() - L.t0);
+      t = setTimeout(() => this.jsPsych.finishTrial({ ...data(), pick_rt: rt }), 450);
+    }, { mode: 'play', onOther: k => { wrong.push(k); L.log('wrong_click', { piano: k }); } });
+    onSkip(() => { clearTimeout(t); return data(); });
+  }
+}
+
 /* ---- Song intro ("sneak peek"): hear any of the songs, one at a time ---- */
 class SneakPeekPlugin {
   static info = { name: 'sneak-peek', parameters: {} };
@@ -691,9 +756,13 @@ class SneakPeekPlugin {
     display.innerHTML = `<div class="panel center"><h2>The songs</h2>
       <p>Here are the songs in this game. If any are unfamiliar, click it to listen.</p>
       <p class="muted">Don't worry about learning or memorizing them yet — you'll get to listen again later.</p>
-      <div class="songpick">${SONG_ORDER.map(k => `<button class="btn ghost" data-s="${k}">${esc(SONG_BANK[k].title)}</button>`).join('')}</div>
-      <div class="row" style="margin-top:24px"><button class="btn" id="go">Continue</button></div></div>`;
+      <div class="songpick">${SONG_ORDER.map(k => `<button class="btn ghost pending" data-s="${k}">${esc(SONG_BANK[k].title)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:24px"><button class="btn" id="go" disabled>Continue</button></div></div>`;
     const btns = [...display.querySelectorAll('[data-s]')];
+    // titles appear one per second; Continue unlocks a second after the last one
+    const reveal = [];
+    btns.forEach((b, i) => reveal.push(setTimeout(() => { b.classList.remove('pending'); b.classList.add('appear'); }, 300 + i * 1000)));
+    reveal.push(setTimeout(() => { display.querySelector('#go').disabled = false; }, 300 + btns.length * 1000));
     const stop = () => { if (play) play.stop(AE.now); play = null; clearTimeout(tmr); btns.forEach(b => b.classList.remove('playing')); cur = null; };
     btns.forEach(b => b.onclick = () => {
       AE.init();
@@ -706,7 +775,7 @@ class SneakPeekPlugin {
     });
     const summary = () => { const ev = L.events.filter(e => e.type === 'preview');
       return { n_previews: ev.length, songs_previewed: [...new Set(ev.map(e => e.song_id))], preview_sequence: ev.map(e => e.song_id) }; };
-    onSkip(() => { stop(); return { phase: 'sneak_peek', ...summary(), events: L.events }; });
+    onSkip(() => { reveal.forEach(clearTimeout); stop(); return { phase: 'sneak_peek', ...summary(), events: L.events }; });
     display.querySelector('#go').onclick = () => { stop(); this.jsPsych.finishTrial({ phase: 'sneak_peek', ...summary(), rt: Math.round(performance.now() - L.t0), events: L.events }); };
   }
 }
@@ -717,10 +786,20 @@ class ExplorePlugin {
   constructor(jsPsych) { this.jsPsych = jsPsych; }
   trial(display, trial) {
     const L = makeLogger(), T = trial.duration_s;
-    display.innerHTML = `<div class="playhead" style="margin-bottom:16px"><p>Now, learn to play each piano! Experiment with each one until you're confident you can play a song on each.</p><span class="clock" id="clock">${fmtTime(T)}</span></div>
+    display.innerHTML = `<div class="playhead" style="margin-bottom:16px"><p>Now, learn to play each piano! Experiment with each one until you're confident you can play any song on them.</p><span class="clock" id="clock">${fmtTime(T)}</span></div>
       <div class="switchbox"><div class="switchlabel">Switch pianos whenever you like.</div>
         <div class="chooser" style="margin:0">${ROOM_ORDER.map(k => `<div class="opt" data-k="${k}">${miniPiano(k)}</div>`).join('')}</div></div>
-      <div class="center" id="pw"></div>`;
+      <div class="center" id="pw"></div>
+      <div class="songhelp"><button class="btn ghost" id="songhelp">Remind me of some songs I can play</button>
+        <div class="pop" id="songpop" hidden><button class="x" id="songpopx" aria-label="close">×</button>
+          <h3>Songs you could play</h3><ul>${SONG_ORDER.map(k => `<li>${esc(SONG_BANK[k].title)}</li>`).join('')}</ul></div></div>`;
+    // song-list reminder (titles only): opened/closed events are logged
+    const pop = display.querySelector('#songpop');
+    const setPop = (open, why) => { if (pop.hidden !== open) return; pop.hidden = !open; L.log(open ? 'songlist_open' : 'songlist_close', { why }); };
+    display.querySelector('#songhelp').onclick = () => setPop(pop.hidden, 'button');
+    display.querySelector('#songpopx').onclick = () => setPop(false, 'x');
+    const outside = e => { if (!pop.hidden && !e.target.closest('.songhelp')) setPop(false, 'outside'); };
+    document.addEventListener('pointerdown', outside);
     let P = null, active = null;
     const opts = [...display.querySelectorAll('.chooser .opt')];
     const select = (k, why) => {
@@ -732,7 +811,7 @@ class ExplorePlugin {
       P = mountPiano(pw, k, L, { onAct: type => { if (type === 'down' && !timer) startClock(); } }); setBg(k);
     };
     let timer = null, clockStart = null, out = null;
-    const result = () => ({ phase: 'explore', duration_s: T, initial_piano: trial.initial, timer_start_ms: clockStart, ...summarizeExplore(L.events), events: L.events });
+    const result = () => (document.removeEventListener('pointerdown', outside), { phase: 'explore', duration_s: T, initial_piano: trial.initial, timer_start_ms: clockStart, ...summarizeExplore(L.events), events: L.events });
     const startClock = () => {                // the 2-minute clock starts with the first key press
       clockStart = Math.round(performance.now() - L.t0); L.log('timer_start');
       timer = timerLoop(display, T, '#clock', () => {
@@ -762,7 +841,9 @@ function summarizeExplore(ev) {
     if (e.type === 'down') s.presses[e.piano]++;
     if (e.type === 'go') s.go++;
     if (e.type === 'clear') s.clear++;
+    if (e.type === 'songlist_open') s.n_songlist_opens = (s.n_songlist_opens || 0) + 1;
   });
+  s.n_songlist_opens = s.n_songlist_opens || 0;
   s.n_pianos_visited = new Set(s.visit_sequence).size;
   return s;
 }
@@ -775,19 +856,20 @@ class SongPlugin {
   static info = { name: 'piano-song', parameters: {
     kind: { type: PT.STRING, default: 'base' },
     stage: { type: PT.INT, default: 0 }, song_in_stage: { type: PT.INT, default: 0 }, song_number: { type: PT.INT, default: 1 },
+    piano_visit: { type: PT.INT, default: 0 }, block: { type: PT.INT, default: null },
     duration_s: { type: PT.INT, default: 60 } } };
   constructor(jsPsych) { this.jsPsych = jsPsych; }
   trial(display, trial) {
     const kind = trial.kind, id = PIANOS[kind].ident, L = makeLogger();
     setBg(kind);
-    // step 1: pick a song (one not yet played on this piano); same button order every round
+    // step 1: pick any song (repeats allowed); same buttons, same order every round
     display.innerHTML = `<div class="panel center"><h2>What song do you want to play?</h2>
-      <div class="songpick">${SONG_ORDER.map(k => `<button class="btn ghost" data-s="${k}"${STATE.playedOn[kind] && STATE.playedOn[kind].has(k) ? ' disabled' : ''}>${esc(SONG_BANK[k].title)}</button>`).join('')}</div></div>`;
-    onSkip(() => ({ phase: 'song', piano: kind, identity: id.id, stage: trial.stage, song_in_stage: trial.song_in_stage, events: L.events }));
+      <div class="songpick">${SONG_ORDER.map(k => `<button class="btn ghost" data-s="${k}">${esc(SONG_BANK[k].title)}</button>`).join('')}</div></div>`;
+    onSkip(() => ({ phase: 'song', piano: kind, identity: id.id, stage: trial.stage, song_in_stage: trial.song_in_stage, song_number: trial.song_number,
+      piano_visit: trial.piano_visit, block: trial.block, events: L.events }));
     display.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
       const sid = b.dataset.s, repeat = !!STATE.played[sid];
       STATE.played[sid] = (STATE.played[sid] || 0) + 1;
-      (STATE.playedOn[kind] = STATE.playedOn[kind] || new Set()).add(sid);   // can't pick this song again on this piano
       L.log('song_pick', { song_id: sid, repeat });
       this.play(display, trial, sid, repeat, L);
     });
@@ -811,10 +893,21 @@ class SongPlugin {
     let targetPlay = null, lpIv = null, listens = 0, timer = null, started = false, finished = false, T0 = 0, firstNoteMs = null, firstListenMs = null, unlockMs = null;
     const played = [];                 // every performed note after the unlock (async: entered notes)
     const goes = [];                   // async only: the sequence heard at each press of Go
+    // Idle hint: once the clock runs, 5 s without a click (counting from when any sound they started ends)
+    // shows a nudge to play the song again; the next click hides it.
+    const HINT = "If you've played the song the whole way through, try to play it again! How close can you get to the sample?";
+    let lastAct = performance.now(), hintOn = false, idleIv = null;
+    const onClick = () => { lastAct = performance.now(); if (hintOn) { hintOn = false; $('#status').textContent = ''; } };
+    document.addEventListener('pointerdown', onClick);
+    const stopIdle = () => { clearInterval(idleIv); document.removeEventListener('pointerdown', onClick); };
     const startClock = n => {                // the 60 s clock starts with the first key press after the unlock
       T0 = n.pressed_at ?? n.on; firstNoteMs = Math.round(performance.now() - L.t0); L.log('timer_start');
       $('#status').textContent = '';
       timer = timerLoop(display, T, '#clock', () => finish('timeout'));
+      idleIv = setInterval(() => {
+        if (targetPlay || P.instr.busy()) lastAct = performance.now();         // still listening to something
+        else if (!hintOn && performance.now() - lastAct >= 5000) { hintOn = true; $('#status').textContent = HINT; L.log('idle_hint'); }
+      }, 200);
     };
 
     const P = mountPiano($('#pw'), kind, L, {
@@ -857,22 +950,22 @@ class SongPlugin {
       on: +((n.pressed_at ?? n.on) - T0).toFixed(4), off: n.off == null ? null : +(Math.min(n.off, tEnd) - T0).toFixed(4), ...(kind === 'async' ? { long: n.long } : {}) }));
     const record = (why, tEnd) => ({ phase: 'song', piano: kind, identity: id.id, song_id: sid, song_title: SONG_BANK[sid].title,
       repeat_pick: repeat, choice_ms, song_piano_keymap: kind === 'song' ? keymap : null, song_piano_swap: swap,
-      stage: trial.stage, song_in_stage: trial.song_in_stage, song_number: trial.song_number, ended_by: why,
+      stage: trial.stage, song_in_stage: trial.song_in_stage, song_number: trial.song_number, piano_visit: trial.piano_visit, block: trial.block, ended_by: why,
       first_listen_ms: firstListenMs, unlock_ms: unlockMs, clock_start_ms: firstNoteMs,   // ms from the start of the trial (song choice screen)
       time_used_ms: timer ? Math.round(performance.now() - timer.t0) : 0,
-      n_listens: listens, ...(nOut => ({ played_notes: nOut, n_notes_played: nOut.length }))(started ? notesOut(tEnd) : []),
+      n_listens: listens, n_idle_hints: L.events.filter(e => e.type === 'idle_hint').length, ...(nOut => ({ played_notes: nOut, n_notes_played: nOut.length }))(started ? notesOut(tEnd) : []),
       ...(kind === 'async' ? { go_sequences: goes, n_go: goes.length } : {}), events: L.events });
 
     let out = null;
     const finish = why => {
-      if (finished) return; finished = true; if (timer) timer.stop();
+      if (finished) return; finished = true; if (timer) timer.stop(); stopIdle();
       const tEnd = AE.now; stopTarget(); P.destroy(); AE.killAll();
       L.log('end', { why });
       out = record(why, tEnd);
       const done = () => this.jsPsych.finishTrial(out);
       if (why === 'timeout') showOverlay("Time's up!", 1200, done); else done();
     };
-    onSkip(() => { if (out) return out; finished = true; if (timer) timer.stop(); const tEnd = AE.now; stopTarget(); P.destroy(); return record('skip', tEnd); });
+    onSkip(() => { stopIdle(); if (out) return out; finished = true; if (timer) timer.stop(); const tEnd = AE.now; stopTarget(); P.destroy(); return record('skip', tEnd); });
   }
 }
 
@@ -1031,27 +1124,45 @@ class ConfettiPlugin {
 }
 
 /* ---- Background questions ---- */
+/* ---- About you: yes/no questions with a free-text follow-up on "Yes", then how well they could hear + comments ----
+   q = 'training' | 'keyboard' | 'final'. Continue unlocks once the screen is answered (a "Yes" needs its text box filled). */
+const BG_QUESTIONS = {
+  training: { title: 'Have you ever received any formal musical training, such as music lessons or classes?',
+    followup: 'Can you tell us more about that training? (E.g., Did you take one-on-one lessons or was it part of a program at school?) What instrument(s) did you learn to play, if any? How much time and effort did you invest in formal musical training, overall?' },
+  keyboard: { title: 'Before today, have you ever played a piano or similar keyboard-based musical instrument, specifically?',
+    followup: 'Can you tell us more about those experiences playing the piano (or similar other keyboard-based instrument)? How long ago was it that you last played the piano? How often do you play now?' },
+};
 class BackgroundPlugin {
-  static info = { name: 'survey-background', parameters: {} };
+  static info = { name: 'background', parameters: { q: { type: PT.STRING, default: 'training' } } };
   constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display) {
-    const t0 = performance.now();
-    onSkip(() => ({ phase: 'background' }));
-    const sel = (id, opts) => `<select id="${id}"><option value="">Choose…</option>${opts.map(o => `<option>${o}</option>`).join('')}</select>`;
-    display.innerHTML = `<div class="panel"><h2>Last few questions</h2>
-      <div class="q">How many years of formal musical training (lessons, classes, etc.) have you had?</div>${sel('training', ['0', 'less than 1', '1–2', '3–5', '6–10', 'more than 10'])}
-      <div class="q">How much experience do you have playing piano or keyboard?</div>${sel('piano', ['none', 'a little', 'a moderate amount', 'a lot'])}
-      <div class="q">Were you wearing headphones?</div>${sel('headphones', ['yes', 'no'])}
-      <div class="q">Anything confusing, broken, or interesting? (optional)</div><textarea rows="3" id="comments"></textarea>
-      <div class="row" style="margin-top:24px"><button class="btn" id="go" disabled>Finish</button></div></div>`;
-    const REQ = ['training', 'piano', 'headphones'];      // comments are optional
-    const check = () => { display.querySelector('#go').disabled = REQ.some(k => !display.querySelector('#' + k).value); };
-    REQ.forEach(k => display.querySelector('#' + k).addEventListener('change', check));
+  trial(display, trial) {
+    const t0 = performance.now(), q = trial.q, final = q === 'final';
+    const choices = (id, opts) => `<div class="ynrow" data-q="${id}">${opts.map(([v, label]) => `<button class="btn ghost" data-v="${v}">${label}</button>`).join('')}</div>`;
+    const yn = id => choices(id, [['yes', 'Yes'], ['no', 'No']]);
+    const body = final
+      ? `<p class="qtitle">How often were you able to hear the audio from the study?</p>${choices('hearing', [['all', 'All the time'], ['most', 'Most of the time'], ['some', 'Some of the time'], ['rarely', 'Rarely']])}
+         <div class="followup"><p class="qtitle">Anything confusing, broken, or interesting? (optional)</p><textarea rows="3" id="comments"></textarea></div>`
+      : `<p class="qtitle">${BG_QUESTIONS[q].title}</p>${yn(q)}
+         <div class="followup" id="more" hidden><p class="qtitle">${BG_QUESTIONS[q].followup}</p><textarea rows="4" id="details"></textarea></div>`;
+    display.innerHTML = `<div class="panel"><h2>About you</h2><div class="sq" style="margin-top:28px">${body}</div>
+      <div class="row" style="margin-top:32px"><button class="btn" id="go" disabled>${final ? 'Finish' : 'Continue'}</button></div></div>`;
+    let ans = null;
+    const details = () => { const t = display.querySelector('#details'); return t ? t.value.trim() : ''; };
+    const complete = () => ans !== null && (final || ans === 'no' || details());
+    const check = () => { display.querySelector('#go').disabled = !complete(); };
+    display.querySelectorAll('.ynrow .btn').forEach(b => b.onclick = () => {
+      ans = b.dataset.v; display.querySelectorAll('.ynrow .btn').forEach(x => x.classList.toggle('sel', x === b));
+      if (!final) display.querySelector('#more').hidden = ans !== 'yes';
+      check();
+    });
+    if (!final) display.querySelector('#details').addEventListener('input', check);
+    const result = () => final
+      ? { phase: 'background_final', hearing: ans, comments: display.querySelector('#comments').value.trim() }
+      : { phase: 'background_' + q, [q]: ans, [q + '_details']: ans === 'yes' ? details() : '' };
+    onSkip(result);
     display.querySelector('#go').onclick = () => {
-      const r = {}; REQ.forEach(k => r[k] = display.querySelector('#' + k).value);
-      if (Object.values(r).some(v => !v)) return;
-      r.comments = display.querySelector('#comments').value.trim();
-      this.jsPsych.finishTrial({ phase: 'background', response: r, rt: Math.round(performance.now() - t0) });
+      if (!complete()) return;
+      this.jsPsych.finishTrial({ ...result(), rt: Math.round(performance.now() - t0) });
     };
   }
 }
@@ -1095,7 +1206,7 @@ const jsPsych = initJsPsych({
 jsPsych.data.addProperties({
   participant_id: PARTICIPANT, debug: DEBUG, start: START,
   identity_map: JSON.stringify(Object.fromEntries(KINDS.map(k => [k, PIANOS[k].ident.id]))),
-  room_order: ROOM_ORDER.join(','), tour_order: TOUR_ORDER.join(','), stage_order: STAGE_ORDER.join(','),
+  room_order: ROOM_ORDER.join(','), tour_order: TOUR_ORDER.join(','), showtime_order: SHOWTIME_ORDER, showtime_sequence: SHOWTIME_SEQ.join(','),
   config: JSON.stringify(CONFIG), user_agent: navigator.userAgent,
 });
 
@@ -1161,7 +1272,7 @@ if (START === 'intro') {
   timeline.push(screen(`<h1>Part 1: Try out the pianos</h1>
     <p>Four pianos are in this room. Click each one to unlock it.</p>
     <p>Then, you'll have <b>${fmtMinutes(CONFIG.EXPLORE_S)}</b> of free play to learn how to use each of them.</p>
-    <p>You'll use the pianos to play songs later.</p>`, { phase: 'part1_intro', lock_s: 5 }));
+    <p>You'll use the pianos to play songs later.</p>`, { phase: 'part1_intro', lock_s: 3 }));
   TOUR_ORDER.forEach((k, i) => timeline.push({ type: TourPlugin, kind: k, tour_index: i }));
   timeline.push({ type: ExplorePlugin, duration_s: CONFIG.EXPLORE_S, initial: TOUR_ORDER[TOUR_ORDER.length - 1] });
 }
@@ -1170,19 +1281,25 @@ if (START === 'intro' || START === 'part2') {
   timeline.push(screen(`<h1>Part 2: Showtime!</h1>
     <p>Listen to the target song, then try to play it.</p>
     <p><b>Make sure to try to perform the song all the way through at least once, as well as you can.</b></p>`, { button: "Let's go", phase: 'part2_intro', lock_s: 5 }));
-  let songNo = 1;
-  STAGE_ORDER.forEach((k, s) => {
-    const id = PIANOS[k].ident;
-    timeline.push(screen(`<div class="center"><div class="muted" style="font-family:var(--head)">Stage ${s + 1} of 4</div>
-      <h2 style="margin:6px 0 16px;font-size:52px">${pName(k)}</h2><div style="display:inline-block;margin:20px 0 28px">${miniPiano(k)}</div></div>`, { button: 'Begin', phase: 'stage_intro', bg: k }));
-    for (let j = 0; j < CONFIG.SONGS_PER_PIANO; j++) timeline.push({ type: SongPlugin, kind: k, stage: s, song_in_stage: j, song_number: songNo++, duration_s: CONFIG.SONG_S });
+  // whenever the piano changes: the room, where they click the next piano ("Song n of 8" spaced, "Stage n of 4" massed)
+  // stage = index of that intro; song_in_stage = position after it; piano_visit = earlier songs on this piano
+  // block = which pass through the pianos (blocked-spaced only)
+  const massed = SHOWTIME_ORDER === 'blocked-massed', nStages = massed ? KINDS.length : SHOWTIME_SEQ.length, visits = {};
+  let stage = -1, inStage = 0;
+  SHOWTIME_SEQ.forEach((k, i) => {
+    if (i === 0 || k !== SHOWTIME_SEQ[i - 1]) {
+      stage++; inStage = 0;
+      timeline.push({ type: RoomPickPlugin, kind: k, stage, label: `${massed ? 'Stage' : 'Song'} ${stage + 1} of ${nStages}` });
+    }
+    timeline.push({ type: SongPlugin, kind: k, stage, song_in_stage: inStage++, song_number: i + 1, piano_visit: visits[k] = (visits[k] ?? -1) + 1,
+      block: massed ? null : Math.floor(i / KINDS.length), duration_s: CONFIG.SONG_S });
   });
 }
 
 timeline.push({ type: ConfettiPlugin, duration_s: 5 });
 timeline.push(screen(`<h2>Great job!</h2><p>Before you finish, answer a few questions about the pianos.</p>`, { phase: 'survey_intro', lock_s: 5 }));
 ['ease', 'control', 'enjoy', 'own'].forEach(q => timeline.push({ type: SurveyQPlugin, q }));
-timeline.push({ type: BackgroundPlugin });
+['training', 'keyboard', 'final'].forEach(q => timeline.push({ type: BackgroundPlugin, q }));
 
 // Study progress bar: each screen is one step, except the four piano tours, which share one.
 let N_SEGS = 0;
@@ -1214,6 +1331,7 @@ function showEnd() {
 
 // Load songs.json, then start. Any problem with the file is shown on the page.
 loadSongs().then(() => {
+  if (!SHOWTIME_ORDERS.includes(SHOWTIME_ORDER)) throw new Error(`Unknown showtime order "${SHOWTIME_ORDER}". Use showtime=${SHOWTIME_ORDERS.join(' or showtime=')}.`);
   SONG_KEYMAP = shuffle(Object.keys(SONGS)).slice(0, 8);
   SONG_ORDER = shuffle(Object.keys(SONGS));
   jsPsych.data.addProperties({ song_piano_keymap_part1: SONG_KEYMAP.join(','), song_choice_order: SONG_ORDER.join(','), song_bank: JSON.stringify(SONG_BANK) });
