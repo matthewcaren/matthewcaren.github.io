@@ -1,1234 +1,2081 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tool choice study prototype</title>
-<link rel="icon" href="data:,">
-<meta name="claude:search" content="A playable prototype of a two-part music experiment framed as a light adventure game. Players unlock four colour-coded pianos in a room, explore them freely, then try to play back short songs on each against a timer, and finish by comparing the pianos. Built on jsPsych with full event logging.">
-<script src="https://cdn.jsdelivr.net/npm/jspsych@7.3.4/dist/index.browser.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jspsych@7.3.4/css/jspsych.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
-<style>
-:root{
-  --bg:#ffffff; --ink:#1c1d26; --muted:#6b6e7e; --line:#e3e3ea; --soft:#f5f5f8;
-  --good:#2fae66; --bad:#e04848;
-  --head:'Rubik', system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* jsPsych puts .jspsych-display-element on <body>; set the font there directly (inherit would fall back to serif) */
-html,body,.jspsych-display-element{background:var(--bg);color:var(--ink);margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.5;}
-.jspsych-content{max-width:980px;width:100%;}
-.jspsych-content-wrapper{padding:20px 14px 48px;box-sizing:border-box;}
-h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.15;margin:.1em 0 .5em;}
-h1{font-size:40px;} h2{font-size:26px;} h3{font-size:18px;}
-.muted{color:var(--muted);}
-.panel{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:24px 28px;text-align:left;box-sizing:border-box;}
-.panel p{margin:.5em 0;}
-.center{text-align:center;}
-.welcome-art{display:block;width:380px;max-width:calc(100% - 48px);height:auto;margin:24px auto 36px;}
-.row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tool choice study prototype</title>
+  <link rel="icon" href="data:,">
+  <meta name="claude:search"
+    content="A playable prototype of a two-part music experiment framed as a light adventure game. Players unlock four colour-coded pianos in a room, explore them freely, then try to play back short songs on each against a timer, and finish by comparing the pianos. Built on jsPsych with full event logging.">
+  <script src="https://cdn.jsdelivr.net/npm/jspsych@7.3.4/dist/index.browser.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jspsych@7.3.4/css/jspsych.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #1c1d26;
+      --muted: #6b6e7e;
+      --line: #e3e3ea;
+      --soft: #f5f5f8;
+      --good: #2fae66;
+      --bad: #e04848;
+      --head: 'Rubik', system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
 
-/* buttons */
-.btn{font-family:var(--head);font-weight:500;font-size:16px;color:#fff;background:var(--ink);border:0;border-radius:12px;
-  padding:12px 20px;min-height:44px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform .05s,filter .1s;user-select:none;}
-.btn:hover{filter:brightness(1.15);}
-.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25);}
-.btn:focus-visible{outline:3px solid #6aa6ff;outline-offset:2px;}
-.btn[disabled]{background:#c9cad3;color:#fff;cursor:not-allowed;filter:none;transform:none;box-shadow:none;}
-.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:0 2px 0 var(--line);}
-.btn.ghost[disabled]{color:#b5b6c0;background:#fff;}
-.btn.ghost:not([disabled]):hover{filter:none;background:#ececf0;}
+    @media (prefers-reduced-motion:reduce) {
 
-/* progress bar under the target song's title (listening progress) */
-.timerbar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:4px 0 18px;}
-.timerbar > div{height:100%;background:var(--good);transition:width .1s linear;border-radius:8px;}
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
 
-/* =====================================================================
+    /* jsPsych puts .jspsych-display-element on <body>; set the font there directly (inherit would fall back to serif) */
+    html,
+    body,
+    .jspsych-display-element {
+      background: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .jspsych-content {
+      max-width: 980px;
+      width: 100%;
+    }
+
+    .jspsych-content-wrapper {
+      padding: 20px 14px 48px;
+      box-sizing: border-box;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: var(--head);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: .1em 0 .5em;
+    }
+
+    h1 {
+      font-size: 40px;
+    }
+
+    h2 {
+      font-size: 26px;
+    }
+
+    h3 {
+      font-size: 18px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .panel {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 24px 28px;
+      text-align: left;
+      box-sizing: border-box;
+    }
+
+    .panel p {
+      margin: .5em 0;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .welcome-art {
+      display: block;
+      width: 380px;
+      max-width: calc(100% - 48px);
+      height: auto;
+      margin: 24px auto 36px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* buttons */
+    .btn {
+      font-family: var(--head);
+      font-weight: 500;
+      font-size: 16px;
+      color: #fff;
+      background: var(--ink);
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 20px;
+      min-height: 44px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, .25);
+      transition: transform .05s, filter .1s;
+      user-select: none;
+    }
+
+    .btn:hover {
+      filter: brightness(1.15);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, .25);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid #6aa6ff;
+      outline-offset: 2px;
+    }
+
+    .btn[disabled] {
+      background: #c9cad3;
+      color: #fff;
+      cursor: not-allowed;
+      filter: none;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn.ghost {
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+      box-shadow: 0 2px 0 var(--line);
+    }
+
+    .btn.ghost[disabled] {
+      color: #b5b6c0;
+      background: #fff;
+    }
+
+    .btn.ghost:not([disabled]):hover {
+      filter: none;
+      background: #ececf0;
+    }
+
+    /* progress bar under the target song's title (listening progress) */
+    .timerbar {
+      height: 8px;
+      background: var(--soft);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 4px 0 18px;
+    }
+
+    .timerbar>div {
+      height: 100%;
+      background: var(--good);
+      transition: width .1s linear;
+      border-radius: 8px;
+    }
+
+    /* =====================================================================
    PIANO (identical geometry for every instrument; only colour/emblem/name differ)
    ===================================================================== */
-.piano{--pc:#888;--pink:#111;background:var(--pc);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 rgba(28,29,38,.18);
-  padding:14px 16px 12px;display:inline-block;user-select:none;-webkit-user-select:none;touch-action:none;}
-.piano .phead{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:10px;color:var(--pink);font-family:var(--head);font-weight:700;font-size:16px;}
-.piano .emblem{font-size:18px;line-height:1;}
-.piano .keys{display:flex;gap:6px;background:var(--ink);padding:6px;border-radius:10px;}
-.piano .key{position:relative;width:70px;height:190px;background:#fbfaf6;border:0;border-radius:4px 4px 10px 10px;box-shadow:inset 0 -12px 0 #dedad0;
-  cursor:pointer;transition:background .03s;touch-action:none;padding:0;}
-.piano .key.on{background:var(--pc);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),inset 0 0 0 4px rgba(255,255,255,.6);}
-.piano .marks{position:absolute;top:8px;left:4px;right:4px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:flex-start;pointer-events:none;}
-.piano .mark{width:24px;height:24px;border-radius:12px;background:var(--ink);color:#fff;font:700 12px/24px var(--head);text-align:center;}
-.piano .mark.long{height:44px;line-height:44px;}
-.piano .mark.grow{animation:markgrow linear forwards;}
-@keyframes markgrow{from{height:24px}to{height:44px}}
-.piano .pfoot{height:84px;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;}
-.piano.compact .key{width:44px;height:120px;}
-.piano.compact .pfoot{height:72px;}
-.piano .pfoot .btn{font-size:26px;padding:14px 24px;min-height:68px;border-radius:16px;}
-.piano.disabled{filter:grayscale(1) opacity(.45);}
-.piano.disabled .key,.piano.disabled .pfoot .btn{cursor:not-allowed;}
-@media (max-width:720px){.piano .key{width:34px;height:150px}.piano .mark{width:18px;height:18px;font-size:10px;line-height:18px}.piano .mark.long{height:34px;line-height:34px}}
-
-/* mini piano icon */
-.mini{--pc:#888;--pink:#111;width:118px;background:var(--pc);border:2.5px solid var(--ink);border-radius:12px;padding:6px 8px 8px;position:relative;box-shadow:0 3px 0 rgba(28,29,38,.18);box-sizing:border-box;}
-.mini .mt{font:700 11px var(--head);color:var(--pink);display:flex;gap:5px;align-items:center;justify-content:center;margin-bottom:5px;}
-.mini .mk{display:flex;gap:2px;background:var(--ink);padding:2px;height:32px;border-radius:4px;}
-.mini .mk i{flex:1;background:#fbfaf6;border-radius:1px 1px 3px 3px;}
-
-/* room */
-.room{position:relative;width:100%;max-width:780px;margin:0 auto;aspect-ratio:16/9;border-radius:14px;
-  background-color:#f1ebe0;background-image:linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px),linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px);
-  background-size:44px 44px;border:14px solid #cdb999;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08);}
-.room .rug{position:absolute;left:33%;right:33%;top:35%;bottom:35%;background:#d9cde8;border-radius:10px;border:3px solid #fff;}
-.room .door{position:absolute;bottom:-14px;left:calc(50% - 38px);width:76px;height:14px;background:#fff;}
-.room .slot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;}
-.room .slot .tag{font:500 12px var(--head);background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:3px 10px;white-space:nowrap;}
-.room .slot.locked .mini{filter:grayscale(1) brightness(1.15) opacity(.55);}
-.room .slot.locked .mini::after{content:"🔒";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;}
-.room .slot.next{cursor:pointer;}
-.room .slot.next .mini{animation:bob .9s ease-in-out infinite;}
-.room .slot.next .tag{background:var(--ink);color:#fff;border-color:var(--ink);}
-.room .slot.done .tag{color:var(--good);}
-@keyframes bob{50%{transform:translateY(-7px)}}
-.unlockflash{animation:flash .6s ease-out;}
-@keyframes flash{0%{filter:brightness(1.8)}100%{filter:none}}
-
-/* tour */
-.tourcard{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;margin-bottom:20px;}
-.tourside{display:flex;flex-direction:column;align-items:flex-end;gap:12px;}
-/* free-play header + clock */
-.playhead{display:flex;justify-content:space-between;align-items:center;gap:12px;}
-.playhead h2{margin:0;}
-.playhead p{margin:0;text-align:left;}
-.clock{font:700 30px var(--head);font-variant-numeric:tabular-nums;}
-/* Playtime piano switcher box */
-.switchbox{border:2px solid var(--ink);border-radius:18px;padding:10px 14px 12px;margin:0 auto 20px;background:#fff;width:fit-content;}
-/* the four pianos in their room positions (top-left, top-right, bottom-left, bottom-right) */
-.switchbox .chooser{display:grid;grid-template-columns:repeat(2,auto);gap:4px 40px;justify-content:center;padding:8px 18px;border-radius:10px;
-  background-color:#f1ebe0;background-image:linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px),linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px);background-size:22px 22px;border:6px solid #cdb999;}
-.switchlabel{font:700 15px var(--head);color:var(--ink);text-align:center;margin-bottom:6px;}
-/* gallery chooser */
-.chooser{display:flex;gap:14px;justify-content:center;margin:6px 0 22px;flex-wrap:wrap;}
-.chooser .opt{cursor:pointer;padding:6px;border:3px solid transparent;border-radius:16px;}
-.chooser .opt.sel{border-color:var(--ink);}
-.chooser .opt:hover .mini{transform:translateY(-3px);}
-
-/* song stage */
-.songpick .btn.playing{background:var(--ink);color:#fff;border-color:var(--ink);}
-.songpick .btn.ghost.playing:not([disabled]):hover{background:#4a4c58;color:#fff;}
-.songpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:16px;}
-.songpick .btn{min-height:56px;}
-.songpick .btn[disabled]{background:#ededf1;color:#a9aab6;box-shadow:none;border-color:#ededf1;}
-.target{display:flex;align-items:center;gap:20px;padding:20px 24px;margin-bottom:20px;}
-.playbig{width:84px;height:84px;border-radius:50%;flex:none;font-size:30px;padding:0;}
-.target .meta{flex:1;}
-.target .meta h2{margin:0 0 4px;}
-.target .timerbar{height:10px;margin:10px 0 4px;}
-.target .timerbar > div{background:#6a7bff;}
-.statusline{font-family:var(--head);font-size:16px;min-height:24px;margin:16px 0 12px;text-align:center;}
-.overlay{position:fixed;inset:0;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;z-index:50;}
-.overlay .big{font:700 46px var(--head);}
-
-/* survey */
-.q{margin:22px 0 8px;font-weight:500;}
-textarea,select{width:100%;box-sizing:border-box;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;}
-textarea:focus,select:focus{outline:3px solid #cfe0ff;border-color:#6aa6ff;}
-.rankrow{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0;align-items:center;}
-.rankrow .opt{cursor:pointer;position:relative;padding:4px;border:3px solid transparent;border-radius:16px;}
-.rankrow .opt.sel{border-color:var(--ink);}
-.remindbox{background:#ececf0;border-radius:16px;padding:14px 18px;margin:8px 0 12px;}
-.remindbox #pw:not(:empty){margin-top:12px;}
-/* survey: one question per screen, below the reminder box */
-.sq{margin-top:72px;}
-/* study progress bar */
-#progress{position:fixed;top:0;left:0;height:4px;width:0;background:#111;z-index:1000;transition:width .4s ease;pointer-events:none;}
-/* confetti screen */
-#confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1;}
-.confettimsg{position:relative;z-index:2;font-size:56px;margin:0;}
-.qtitle{font:700 21px/1.3 var(--head);margin:0 0 4px;}
-.qhint{color:var(--muted);font-size:15px;margin:0;}
-/* placement scale (Ease, Control, Enjoyment) */
-.scale{margin-top:18px;margin-bottom:44px;}
-.scale .tray{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:74px;padding:8px;border-radius:14px;background:var(--soft);outline:2px dashed #c9cad3;outline-offset:-2px;}
-.scale .tray:empty{outline:none;}
-.scale .tray:empty::after{content:"All pianos placed. Drag any of them to adjust.";color:var(--muted);font-size:14px;}
-.scale .field{position:relative;height:120px;margin-top:14px;}
-.scale .axis{position:absolute;left:75px;right:75px;bottom:13px;height:4px;background:var(--ink);border-radius:2px;}
-.scale .tick{position:absolute;bottom:5px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-50%);}
-.scale .pin{position:absolute;width:2px;bottom:17px;opacity:.9;pointer-events:none;}
-.scale .labels{position:relative;height:60px;font:500 15px/1.25 var(--head);margin-top:4px;}
-.scale .labels span{position:absolute;top:0;width:150px;transform:translateX(-50%);text-align:center;}
-.scale .piece{cursor:grab;touch-action:none;user-select:none;}
-.scale .piece.dragging{cursor:grabbing;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));z-index:60;}
-.scale .mini{width:96px;padding:4px 6px 6px;}
-.scale .mini .mk{height:24px;}
-.err{color:var(--bad);font-size:15px;min-height:22px;margin-top:10px;}
-.answers .btn{min-width:72px;font-size:20px;}
-/* song intro: titles appear one at a time */
-.songpick .btn.pending{visibility:hidden;}
-.songpick .btn.appear{animation:appear .35s ease-out;}
-@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-/* Playtime: song-list reminder */
-.songhelp{position:fixed;right:20px;bottom:20px;z-index:40;}
-.songhelp .pop{position:absolute;right:0;bottom:56px;width:220px;box-sizing:border-box;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:14px 16px;text-align:left;}
-.songhelp .pop h3{margin:0 0 8px;font-size:16px;}
-.songhelp .pop ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5;}
-.songhelp .pop .x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:20px;line-height:1;cursor:pointer;color:var(--muted);padding:4px;}
-/* yes / no questions */
-.ynrow{display:flex;gap:12px;margin:14px 0 4px;flex-wrap:wrap;}
-.ynrow .btn{min-width:120px;font-size:18px;white-space:nowrap;}
-.ynrow .btn.sel,.ynrow .btn.ghost.sel:not([disabled]):hover{background:var(--ink);color:#fff;border-color:var(--ink);}
-.followup{margin-top:24px;}
-.followup .qtitle{font-size:18px;font-weight:500;}
-</style>
-</head>
-<body>
-<script>
-/* =====================================================================
-   THE PIANO ROOM — tool choice study prototype (jsPsych 7.3.4)
-   ---------------------------------------------------------------------
-   URL params:
-     ?debug=true          SPACEBAR skips the current screen (rows get skipped: true);
-                          timers keep their real lengths
-     ?start=part2|survey  jump ahead (debug)
-     ?showtime=blocked-spaced (default) | blocked-massed
-                          Part 2 piano order (see SHOWTIME below)
-     ?PROLIFIC_PID=...    stored as participant_id
-   Any of these can also go after # (e.g. #debug&showtime=blocked-massed), for viewers that only pass the hash.
-   Data: one jsPsych row per trial; every trial stores an `events` log
-   (t = ms from trial start). Final screen offers JSON/CSV + copy.
-   ===================================================================== */
-const URLP  = new URLSearchParams(location.search), HASHP = new URLSearchParams(location.hash.slice(1));
-const param = k => URLP.get(k) ?? HASHP.get(k);
-// ?debug=true (self-hosted) or #debug (claude.ai viewer, which passes only the hash): spacebar skips any screen
-// Debug mode looks and behaves exactly like production; the only difference is that SPACEBAR skips the current screen.
-const DEBUG = ['1', 'true'].includes(URLP.get('debug')) || HASHP.has('debug');
-const START = param('start') || 'intro';
-const SHOWTIME_ORDERS = ['blocked-spaced', 'blocked-massed'];
-const SHOWTIME_ORDER = param('showtime') || 'blocked-spaced';
-
-const CONFIG = {
-  BPM: 100,
-  KEY_MIDI: [60,62,64,65,67,69,71,72],            // C major, C4–C5, same for every piano
-  TOUR_FREEPLAY_S: 10,                              // time with each piano on its tour (clock starts at the first key press)
-  EXPLORE_S: 120,                                   // Part 1 free exploration
-  SONG_S: 60,                                       // Part 2 time per song
-  SONGS_PER_PIANO: 2,
-  BUMPERS_IDLE_RESET_S: 2.5,                        // bumpers restart the tune after this much silence
-  ASYNC_LONG_S: 0.4,                                // async: hold at least this long → half note, else quarter
-  NOTE_GAP_S: 0.1,                                  // played-back sequences: each note stops this long before the next one starts
-};
-const BEAT = 60 / CONFIG.BPM;
-
-/* ---------- songs: loaded from songs.json (see the instructions at the top of that file) ----------
-   Notes are written NOTE:LENGTH, NOTE in C4 D4 E4 F4 G4 A4 B4 C5, LENGTH q (quarter) or h (half).
-   Internally each song is [[keyIndex 0–7, beats], …]. */
-const q = 1, h = 2;
-const NOTE_INDEX = { C4: 0, D4: 1, E4: 2, F4: 3, G4: 4, A4: 5, B4: 6, C5: 7 };
-const LENGTHS = { q, h };
-let SONG_BANK = {}, SONGS = {};
-function parseNotes(str, where) {
-  if (typeof str !== 'string' || !str.trim()) throw new Error(`${where}: "notes" must be a non-empty text string.`);
-  return str.trim().split(/\s+/).map(tok => {
-    const [n, d = 'q', extra] = tok.split(':');
-    if (!(n in NOTE_INDEX) || !(d in LENGTHS) || extra !== undefined)
-      throw new Error(`${where}: can't read "${tok}". Use one of C4 D4 E4 F4 G4 A4 B4 C5, then :q (quarter) or :h (half), e.g. G4:h.`);
-    return [NOTE_INDEX[n], LENGTHS[d]];
-  });
-}
-async function loadSongs() {
-  let res;
-  try { res = await fetch('songs.json', { cache: 'no-store' }); }
-  catch (e) { throw new Error(`Couldn't load songs.json (${e.message}). It must sit next to this page, and the page must be served over http(s), not opened as a local file.`); }
-  if (!res.ok) throw new Error(`Couldn't load songs.json (HTTP ${res.status}). It must sit next to this page.`);
-  let j; try { j = JSON.parse(await res.text()); } catch (e) { throw new Error(`songs.json isn't valid JSON: ${e.message}`); }
-  if (!j || !Array.isArray(j.songs)) throw new Error('songs.json needs a "songs" list.');
-  const bank = {};
-  j.songs.forEach((s, i) => {
-    const where = `songs.json, song ${i + 1}${s && s.title ? ` ("${s.title}")` : ''}`;
-    if (!s || typeof s.id !== 'string' || !/^[A-Za-z0-9_-]+$/.test(s.id)) throw new Error(`${where}: "id" must be letters, digits, - or _ (no spaces).`);
-    if (bank[s.id]) throw new Error(`${where}: the id "${s.id}" is used twice.`);
-    if (typeof s.title !== 'string' || !s.title.trim()) throw new Error(`${where}: needs a "title".`);
-    bank[s.id] = { title: s.title.trim(), notes: parseNotes(s.notes, where) };
-  });
-  const need = 8;                                   // the song piano has 8 keys
-  const n = Object.keys(bank).length;
-  if (n < need) throw new Error(`songs.json has ${n} songs; at least ${need} are needed (the song piano has 8 keys).`);
-  SONG_BANK = bank;
-  SONGS = Object.fromEntries(Object.entries(bank).map(([k, v]) => [k, v.notes]));
-}
-const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-/* ---------- instruments & identities ---------- */
-const KINDS = ['base','song','bumpers','async'];
-const IDENTITIES = [                                  // Okabe–Ito hues + redundant emblem
-  {id:'red',    name:'Red Piano',    color:'#e0642a', text:'#c04a14', ink:'#1a0d05', emblem:'▲'},
-  {id:'blue',   name:'Blue Piano',   color:'#3a9ad9', text:'#1c74b0', ink:'#06121c', emblem:'●'},
-  {id:'yellow', name:'Yellow Piano', color:'#f0e442', text:'#807500', ink:'#1c1a05', emblem:'■'},
-  {id:'pink',   name:'Pink Piano',   color:'#d77fb0', text:'#b04a86', ink:'#1f0a16', emblem:'◆'},
-];
-
-/* =====================================================================
-   RANDOMIZATION (stored as data properties)
-   ===================================================================== */
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const identityPerm = shuffle(IDENTITIES);
-const PIANOS = {};
-KINDS.forEach((k, i) => PIANOS[k] = { kind: k, ident: identityPerm[i] });
-const ROOM_ORDER  = shuffle(KINDS);          // room positions (TL, TR, BL, BR) and gallery order
-const TOUR_ORDER  = shuffle(KINDS);          // unlock order
-// Part 2 (Showtime) piano sequence, CONFIG.SONGS_PER_PIANO songs per piano:
-//   blocked-spaced: every piano once in a random order, then again in a new random order (ABCD DBAC);
-//                   no piano twice in a row across a block boundary ("pseudorandomized")
-//   blocked-massed: each piano's songs back to back (AABBCCDD); which piano is A, B, … is random
-function makeShowtimeSequence(order) {
-  if (order === 'blocked-massed') return shuffle(KINDS).flatMap(k => Array(CONFIG.SONGS_PER_PIANO).fill(k));
-  const seq = [];
-  for (let b = 0; b < CONFIG.SONGS_PER_PIANO; b++) {
-    let block;
-    do { block = shuffle(KINDS); } while (seq.length && block[0] === seq[seq.length - 1]);
-    seq.push(...block);
-  }
-  return seq;
-}
-const SHOWTIME_SEQ = makeShowtimeSequence(SHOWTIME_ORDER);
-// song piano: key i plays SONG_KEYMAP[i] (8 random songs from the bank), fixed for the whole session.
-// In a Part 2 trial, if the chosen song isn't on a key, it temporarily replaces the song on one random
-// key for THAT trial only; the base mapping never changes. Each trial logs the mapping it used.
-let SONG_KEYMAP = [];                                  // filled once songs.json has loaded
-let SONG_ORDER = [];                                   // order of the song-choice buttons (random, fixed for the session)
-const PARTICIPANT = param('PROLIFIC_PID') || ('P' + Math.random().toString(36).slice(2, 10));
-const STATE = { unlocked: new Set(), played: {} };   // played: songId -> times chosen
-if (START !== 'intro') KINDS.forEach(k => STATE.unlocked.add(k));
-
-/* =====================================================================
-   AUDIO ENGINE (one timbre for every piano)
-   ===================================================================== */
-const AE = {
-  ctx: null, out: null, live: new Set(),
-  init() {
-    if (!this.ctx) {
-      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      this.out = this.ctx.createGain(); this.out.gain.value = 0.55;
-      this.out.connect(this.ctx.createDynamicsCompressor()).connect(this.ctx.destination);
+    .piano {
+      --pc: #888;
+      --pink: #111;
+      background: var(--pc);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 0 6px 0 rgba(28, 29, 38, .18);
+      padding: 14px 16px 12px;
+      display: inline-block;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-  },
-  get now() { return this.ctx.currentTime; },
-  // A voice can be cut at any time, including before it starts (scheduled notes).
-  voice(midi, t) {
-    const c = this.ctx, f = 440 * Math.pow(2, (midi - 69) / 12);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0, c.currentTime);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.32, t + 0.006);
-    g.gain.setTargetAtTime(0.11, t + 0.006, 0.35);
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(5000, t); lp.frequency.setTargetAtTime(1400, t, 0.25);
-    const o1 = c.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f;
-    const o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
-    const g2 = c.createGain(); g2.gain.value = 0.22;
-    o1.connect(lp); o2.connect(g2).connect(lp); lp.connect(g).connect(this.out);
-    o1.start(t); o2.start(t);
-    let offAt = Infinity;
-    const v = { stop: ts => {
-      ts = Math.max(ts, c.currentTime);
-      if (ts >= offAt) return;
-      offAt = ts;
-      if (ts <= t) {                       // not started yet: never sound
-        g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(0, c.currentTime);
-        try { o1.stop(t); o2.stop(t); } catch (e) {}
-        return;
+
+    .piano .phead {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 10px;
+      color: var(--pink);
+      font-family: var(--head);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .piano .emblem {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .piano .keys {
+      display: flex;
+      gap: 6px;
+      background: var(--ink);
+      padding: 6px;
+      border-radius: 10px;
+    }
+
+    .piano .key {
+      position: relative;
+      width: 70px;
+      height: 190px;
+      background: #fbfaf6;
+      border: 0;
+      border-radius: 4px 4px 10px 10px;
+      box-shadow: inset 0 -12px 0 #dedad0;
+      cursor: pointer;
+      transition: background .03s;
+      touch-action: none;
+      padding: 0;
+    }
+
+    .piano .key.on {
+      background: var(--pc);
+      box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .2), inset 0 0 0 4px rgba(255, 255, 255, .6);
+    }
+
+    .piano .marks {
+      position: absolute;
+      top: 8px;
+      left: 4px;
+      right: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .piano .mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      font: 700 12px/24px var(--head);
+      text-align: center;
+    }
+
+    .piano .mark.long {
+      height: 44px;
+      line-height: 44px;
+    }
+
+    .piano .mark.grow {
+      animation: markgrow linear forwards;
+    }
+
+    @keyframes markgrow {
+      from {
+        height: 24px
       }
-      g.gain.cancelScheduledValues(ts);
-      g.gain.setTargetAtTime(0, ts, 0.035);
-      try { o1.stop(ts + 0.3); o2.stop(ts + 0.3); } catch (e) {}
-    }};
-    this.live.add(v);
-    return v;
-  },
-  playSeq(notes) {   // notes: [{midi,on,off}] absolute audio time
-    const vs = notes.map(n => { const v = this.voice(n.midi, n.on); v.stop(n.off); return v; });
-    return { stop: ts => vs.forEach(v => v.stop(ts)) };
-  },
-  killAll() { if (!this.ctx) return; const t = this.now; this.live.forEach(v => v.stop(t)); this.live.clear(); },
-  chime() {   // unlock jingle (chip timbre, clearly not a piano)
-    const c = this.ctx, t = c.currentTime + 0.02;
-    [76, 79, 84, 88].forEach((m, i) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'square'; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
-      g.gain.setValueAtTime(0.0001, t + i * 0.08); g.gain.linearRampToValueAtTime(0.05, t + i * 0.08 + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.08 + 0.25);
-      o.connect(g).connect(this.out); o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.3);
-    });
-  },
-};
 
-function songToNotes(song, t0, keyOverride) {
-  let t = t0; const out = [];
-  song.forEach(([k, b]) => {
-    out.push({ key: keyOverride ?? k, midi: CONFIG.KEY_MIDI[k], on: t, off: t + b * BEAT - CONFIG.NOTE_GAP_S });
-    t += b * BEAT;
-  });
-  return out;
-}
-const songMidi = s => s.map(([k]) => CONFIG.KEY_MIDI[k]);
-const songDur  = s => s.reduce((a, [, b]) => a + b, 0) * BEAT;
+      to {
+        height: 44px
+      }
+    }
 
-/* =====================================================================
-   INSTRUMENTS
-   o = { light(i,on), marks(buf), onPerform(note), getTune() -> midi[], songForKey(i), log(type,data) }
-   "Performed" notes are what a take records: for base/bumpers/song what sounded,
-   for async what was entered (silently).
-   ===================================================================== */
-class BaseInstr {
-  constructor(o) { this.o = o; this.held = {}; }
-  down(i) { this._start(i, CONFIG.KEY_MIDI[i]); }
-  _start(i, midi) {
-    if (this.held[i]) this.up(i);
-    const t = AE.now, v = AE.voice(midi, t), n = { key: i, midi, on: t, off: null };
-    this.held[i] = { v, n }; this.o.light(i, true); this.o.onPerform(n);
-    this.o.log('sound', { key: i, midi });
-  }
-  up(i) {
-    const h = this.held[i]; if (!h) return;
-    const t = AE.now; h.v.stop(t); h.n.off = t; delete this.held[i]; this.o.light(i, false);
-  }
-  allOff() { Object.keys(this.held).forEach(k => this.up(+k)); }
-  reset() { this.allOff(); }
-  busy() { return Object.keys(this.held).length > 0; }
-}
+    .piano .pfoot {
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
 
-class BumpersInstr extends BaseInstr {
-  constructor(o) { super(o); this.idx = 0; this.lastAct = -1e9; }
-  down(i) {
-    const t = AE.now, tune = this.o.getTune();
-    if (t - this.lastAct > CONFIG.BUMPERS_IDLE_RESET_S && !Object.keys(this.held).length) this.idx = 0;
-    const midi = tune[this.idx % tune.length];
-    this.o.log('bumper_step', { idx: this.idx });
-    this.idx = (this.idx + 1) % tune.length; this.lastAct = t;
-    this._start(i, midi);
-  }
-  up(i) { super.up(i); this.lastAct = AE.now; }
-  reset() { super.reset(); this.idx = 0; this.lastAct = -1e9; }
-}
+    .piano.compact .key {
+      width: 44px;
+      height: 120px;
+    }
 
-class SongInstr {   // one tune at a time; a new key stops the current tune; the playing key stops it
-  constructor(o) { this.o = o; this.play = null; this.notes = []; this.timer = null; this.lit = null; }
-  down(i) {
-    if (this.lit === i) { this._stop(AE.now); this.o.log('song_stop', { key: i }); return; }
-    const t = AE.now + 0.01; this._stop(t);
-    const { id, song } = this.o.songForKey(i);
-    const notes = songToNotes(song, t, i);
-    this.notes = notes; this.play = AE.playSeq(notes);
-    notes.forEach(n => this.o.onPerform(n));
-    this.lit = i; this.o.light(i, true);
-    this.timer = setTimeout(() => { this.o.light(i, false); this.lit = null; }, songDur(song) * 1000);
-    this.o.log('song_start', { key: i, song_id: id });
-  }
-  up() {}
-  busy() { return this.lit !== null; }
-  _stop(t) {
-    if (!this.play) return;
-    this.play.stop(t);
-    this.notes.forEach(n => { if (n.on >= t) n.cancelled = true; else if (n.off > t) n.off = t; });
-    this.play = null; clearTimeout(this.timer);
-    if (this.lit !== null) { this.o.light(this.lit, false); this.lit = null; }
-  }
-  allOff() { this._stop(AE.now); }
-  reset() { this.allOff(); }
-}
+    .piano.compact .pfoot {
+      height: 72px;
+    }
 
-class AsyncInstr {  // silent entry; each note is a quarter or (if held) a half; GO plays the sequence
-  constructor(o) { this.o = o; this.buf = []; this.held = {}; this.play = null; this.timers = []; }
-  down(i) {
-    if (this.held[i]) this.up(i);
-    this._stopPlay();
-    const n = { key: i, midi: CONFIG.KEY_MIDI[i], long: false, held: true, pressed_at: AE.now };
-    n.timer = setTimeout(() => { n.long = true; this.o.marks(this.buf); }, CONFIG.ASYNC_LONG_S * 1000);
-    this.held[i] = n; this.buf.push(n); this.o.light(i, true); this.o.marks(this.buf); this.o.onPerform(n);
-  }
-  up(i) {
-    const n = this.held[i]; if (!n) return;
-    clearTimeout(n.timer); n.held = false; n.long = AE.now - n.pressed_at >= CONFIG.ASYNC_LONG_S;
-    delete this.held[i]; this.o.light(i, false); this.o.marks(this.buf);
-  }
-  seqNotes(t0 = 0) {   // sequence → timed notes
-    let t = t0;
-    return this.buf.map(n => { const b = n.long ? h : q, o = { key: n.key, midi: n.midi, on: t, off: t + b * BEAT - CONFIG.NOTE_GAP_S, beats: b }; t += b * BEAT; return o; });
-  }
-  go() {
-    this._stopPlay(); Object.keys(this.held).forEach(k => this.up(+k));
-    if (!this.buf.length) return 0;
-    const notes = this.seqNotes(AE.now + 0.05);
-    this.play = AE.playSeq(notes); this.playUntil = notes[notes.length - 1].off;
-    const base = AE.now;
-    notes.forEach(n => {
-      this.timers.push(setTimeout(() => this.o.light(n.key, true), (n.on - base) * 1000));
-      this.timers.push(setTimeout(() => this.o.light(n.key, false), (n.off - base) * 1000));
-    });
-    return notes[notes.length - 1].off - base;
-  }
-  _stopPlay() {
-    if (this.play) { this.play.stop(AE.now); this.play = null; }
-    this.timers.forEach(clearTimeout); this.timers = [];
-    for (let i = 0; i < 8; i++) if (!this.held[i]) this.o.light(i, false);
-  }
-  clear() { this._stopPlay(); this.buf = []; this.o.marks(this.buf); }
-  busy() { return Object.keys(this.held).length > 0 || (this.play !== null && AE.now < this.playUntil); }
-  allOff() { Object.keys(this.held).forEach(k => this.up(+k)); this._stopPlay(); }
-  reset() { this.allOff(); this.buf = []; this.o.marks(this.buf); }
-}
+    .piano .pfoot .btn {
+      font-size: 26px;
+      padding: 14px 24px;
+      min-height: 68px;
+      border-radius: 16px;
+    }
 
-function makeInstr(kind, o) {
-  return kind === 'base' ? new BaseInstr(o) : kind === 'bumpers' ? new BumpersInstr(o)
-       : kind === 'song' ? new SongInstr(o) : new AsyncInstr(o);
-}
-const songKeyFn = i => ({ id: SONG_KEYMAP[i], song: SONGS[SONG_KEYMAP[i]] });
-// Bumpers with no target song (Part 1, survey reminders): each time the piano is opened it follows the next
-// song from the main list (shuffled; reshuffled each round without repeating the last song). It loops while open.
-let tuneQueue = [], lastTune = null;
-function nextBumpersTune() {
-  if (!tuneQueue.length) {
-    tuneQueue = shuffle(Object.keys(SONGS));
-    if (tuneQueue[0] === lastTune) tuneQueue.push(tuneQueue.shift());
-  }
-  return lastTune = tuneQueue.shift();
-}
+    .piano.disabled {
+      filter: grayscale(1) opacity(.45);
+    }
 
-/* =====================================================================
-   UI HELPERS
-   ===================================================================== */
-function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
-function pStyle(kind) { const id = PIANOS[kind].ident; return `--pc:${id.color};--pink:${id.ink}`; }
-function miniPiano(kind) {
-  const id = PIANOS[kind].ident;
-  return `<div class="mini" style="${pStyle(kind)}"><div class="mt"><span>${id.emblem}</span>${id.name.replace(' Piano', '')}</div><div class="mk">${'<i></i>'.repeat(8)}</div></div>`;
-}
-// "X Piano" label in text: bold, in the piano's colour (darker shade so it reads on white)
-function pName(kind) { const id = PIANOS[kind].ident; return `<b style="color:${id.text}">${id.name}</b>`; }
-// while a piano is being played, the whole page takes a light, muted tint of its colour
-function setBg(kind) {
-  document.documentElement.style.setProperty('--bg', kind ? `color-mix(in srgb, ${PIANOS[kind].ident.color} 20%, #f6f6f8)` : '#ffffff');
-}
-function fmtMinutes(sec) { const m = +(sec / 60).toFixed(1); return m === 1 ? '1 minute' : m + ' minutes'; }   // 120 → "2 minutes", 90 → "1.5 minutes"
-function fmtTime(s) { s = Math.max(0, Math.ceil(s - 1e-6)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-function makeLogger() {
-  const t0 = performance.now(), events = [];
-  return { t0, events, log: (type, data = {}) => events.push({ t: Math.round(performance.now() - t0), type, ...data }) };
-}
-function showOverlay(text, ms, cb) {
-  const o = el(`<div class="overlay"><div class="big">${text}</div></div>`); document.body.appendChild(o);
-  const t = setTimeout(() => { o.remove(); cb && cb(); }, ms);
-  SKIP.overlay = () => { clearTimeout(t); o.remove(); };
-}
+    .piano.disabled .key,
+    .piano.disabled .pfoot .btn {
+      cursor: not-allowed;
+    }
 
-/* Debug skip: each trial registers a cleanup (timers, piano, sound) via onSkip(fn). */
-const SKIP = { fn: null, overlay: null };
-const onSkip = fn => { SKIP.fn = fn; };
-// countdown shown in the clock element `sel`; calls onEnd once when it reaches 0
-function timerLoop(display, seconds, sel, onEnd) {
-  const t0 = performance.now();
-  const iv = setInterval(() => {
-    const left = seconds - (performance.now() - t0) / 1000;
-    const clock = display.querySelector(sel);
-    if (clock) clock.textContent = fmtTime(left);
-    if (left <= 0) { clearInterval(iv); onEnd(); }
-  }, 100);
-  return { t0, stop: () => clearInterval(iv) };
-}
+    @media (max-width:720px) {
+      .piano .key {
+        width: 34px;
+        height: 150px
+      }
 
-/* PianoUI — mouse/touch only. Identical layout for every instrument. */
-function PianoUI(container, kind, hnd, { compact = false } = {}) {
-  const id = PIANOS[kind].ident;
-  const root = el(`<div class="piano ${compact ? 'compact' : ''}" style="${pStyle(kind)}">
+      .piano .mark {
+        width: 18px;
+        height: 18px;
+        font-size: 10px;
+        line-height: 18px
+      }
+
+      .piano .mark.long {
+        height: 34px;
+        line-height: 34px
+      }
+    }
+
+    /* mini piano icon */
+    .mini {
+      --pc: #888;
+      --pink: #111;
+      width: 118px;
+      background: var(--pc);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 8px 8px;
+      position: relative;
+      box-shadow: 0 3px 0 rgba(28, 29, 38, .18);
+      box-sizing: border-box;
+    }
+
+    .mini .mt {
+      font: 700 11px var(--head);
+      color: var(--pink);
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 5px;
+    }
+
+    .mini .mk {
+      display: flex;
+      gap: 2px;
+      background: var(--ink);
+      padding: 2px;
+      height: 32px;
+      border-radius: 4px;
+    }
+
+    .mini .mk i {
+      flex: 1;
+      background: #fbfaf6;
+      border-radius: 1px 1px 3px 3px;
+    }
+
+    /* room */
+    .room {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      aspect-ratio: 16/9;
+      border-radius: 14px;
+      background-color: #f1ebe0;
+      background-image: linear-gradient(90deg, rgba(0, 0, 0, .045) 1px, transparent 1px), linear-gradient(rgba(0, 0, 0, .045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      border: 14px solid #cdb999;
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .08);
+    }
+
+    .room .rug {
+      position: absolute;
+      left: 33%;
+      right: 33%;
+      top: 35%;
+      bottom: 35%;
+      background: #d9cde8;
+      border-radius: 10px;
+      border: 3px solid #fff;
+    }
+
+    .room .door {
+      position: absolute;
+      bottom: -14px;
+      left: calc(50% - 38px);
+      width: 76px;
+      height: 14px;
+      background: #fff;
+    }
+
+    .room .slot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .room .slot .tag {
+      font: 500 12px var(--head);
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+
+    .room .slot.locked .mini {
+      filter: grayscale(1) brightness(1.15) opacity(.55);
+    }
+
+    .room .slot.locked .mini::after {
+      content: "🔒";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .room .slot.next {
+      cursor: pointer;
+    }
+
+    .room .slot.next .mini {
+      animation: bob .9s ease-in-out infinite;
+    }
+
+    .room .slot.next .tag {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .room .slot.done .tag {
+      color: var(--good);
+    }
+
+    @keyframes bob {
+      50% {
+        transform: translateY(-7px)
+      }
+    }
+
+    .unlockflash {
+      animation: flash .6s ease-out;
+    }
+
+    @keyframes flash {
+      0% {
+        filter: brightness(1.8)
+      }
+
+      100% {
+        filter: none
+      }
+    }
+
+    /* tour */
+    .tourcard {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+
+    .tourside {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    /* free-play header + clock */
+    .playhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .playhead h2 {
+      margin: 0;
+    }
+
+    .playhead p {
+      margin: 0;
+      text-align: left;
+    }
+
+    .clock {
+      font: 700 30px var(--head);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Playtime piano switcher box */
+    .playarea {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* switcher beside the piano (stacks on narrow screens) */
+    .switchbox {
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 8px 12px 10px;
+      margin: 0;
+      background: #fff;
+      width: fit-content;
+    }
+
+    .switchbox .opt {
+      padding: 3px;
+    }
+
+    .switchbox .mini {
+      width: 96px;
+      padding: 4px 6px 6px;
+    }
+
+    .switchbox .mini .mk {
+      height: 24px;
+    }
+
+    /* the four pianos in their room positions (top-left, top-right, bottom-left, bottom-right) */
+    .switchbox .chooser {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 4px 18px;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background-color: #f1ebe0;
+      background-image: linear-gradient(90deg, rgba(0, 0, 0, .045) 1px, transparent 1px), linear-gradient(rgba(0, 0, 0, .045) 1px, transparent 1px);
+      background-size: 22px 22px;
+      border: 6px solid #cdb999;
+    }
+
+    .switchlabel {
+      font: 700 15px var(--head);
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    /* gallery chooser */
+    .chooser {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin: 6px 0 22px;
+      flex-wrap: wrap;
+    }
+
+    .chooser .opt {
+      cursor: pointer;
+      padding: 6px;
+      border: 3px solid transparent;
+      border-radius: 16px;
+    }
+
+    .chooser .opt.sel {
+      border-color: var(--ink);
+    }
+
+    .chooser .opt:hover .mini {
+      transform: translateY(-3px);
+    }
+
+    /* song stage */
+    .songpick .btn.playing {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .songpick .btn.ghost.playing:not([disabled]):hover {
+      background: #4a4c58;
+      color: #fff;
+    }
+
+    .songpick {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .songpick .btn {
+      min-height: 56px;
+    }
+
+    .songpick .btn[disabled] {
+      background: #ededf1;
+      color: #a9aab6;
+      box-shadow: none;
+      border-color: #ededf1;
+    }
+
+    .target {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .playbig {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      flex: none;
+      font-size: 30px;
+      padding: 0;
+    }
+
+    .target .meta {
+      flex: 1;
+    }
+
+    .target .meta h2 {
+      margin: 0 0 4px;
+    }
+
+    .target .timerbar {
+      height: 10px;
+      margin: 10px 0 4px;
+    }
+
+    .target .timerbar>div {
+      background: #6a7bff;
+    }
+
+    .statusline {
+      font-family: var(--head);
+      font-size: 16px;
+      min-height: 24px;
+      margin: 16px 0 12px;
+      text-align: center;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, .85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .overlay .big {
+      font: 700 46px var(--head);
+    }
+
+    /* survey */
+    .q {
+      margin: 22px 0 8px;
+      font-weight: 500;
+    }
+
+    textarea,
+    select {
+      width: 100%;
+      box-sizing: border-box;
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 16px;
+    }
+
+    textarea:focus,
+    select:focus {
+      outline: 3px solid #cfe0ff;
+      border-color: #6aa6ff;
+    }
+
+    .rankrow {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+      align-items: center;
+    }
+
+    .rankrow .opt {
+      cursor: pointer;
+      position: relative;
+      padding: 4px;
+      border: 3px solid transparent;
+      border-radius: 16px;
+    }
+
+    .rankrow .opt.sel {
+      border-color: var(--ink);
+    }
+
+    .playarea.remind {
+      justify-content: flex-start;
+      margin-top: 8px;
+    }
+
+    /* survey: switcher stays put; the piano opens beside it */
+    /* survey: one question per screen, below the reminder box */
+    .sq {
+      margin-top: 72px;
+    }
+
+    /* study progress bar */
+    #progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0;
+      background: #111;
+      z-index: 1000;
+      transition: width .4s ease;
+      pointer-events: none;
+    }
+
+    /* confetti behind the "Great job!" screen */
+    #confetti {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .qtitle {
+      font: 700 21px/1.3 var(--head);
+      margin: 0 0 4px;
+    }
+
+    .qhint {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0;
+    }
+
+    /* placement scale (Ease, Control, Enjoyment) */
+    .scale {
+      margin-top: 18px;
+      margin-bottom: 44px;
+    }
+
+    .scale .tray {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      min-height: 74px;
+      padding: 8px;
+      border-radius: 14px;
+      background: var(--soft);
+      outline: 2px dashed #c9cad3;
+      outline-offset: -2px;
+    }
+
+    .scale .tray:empty {
+      outline: none;
+    }
+
+    .scale .tray:empty::after {
+      content: "All pianos placed. Drag any of them to adjust.";
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .scale .field {
+      position: relative;
+      height: 120px;
+      margin-top: 14px;
+    }
+
+    .scale .axis {
+      position: absolute;
+      left: 75px;
+      right: 75px;
+      bottom: 13px;
+      height: 4px;
+      background: var(--ink);
+      border-radius: 2px;
+    }
+
+    .scale .tick {
+      position: absolute;
+      bottom: 5px;
+      width: 3px;
+      height: 20px;
+      background: var(--ink);
+      border-radius: 2px;
+      transform: translateX(-50%);
+    }
+
+    .scale .pin {
+      position: absolute;
+      width: 2px;
+      bottom: 17px;
+      opacity: .9;
+      pointer-events: none;
+    }
+
+    .scale .labels {
+      position: relative;
+      height: 60px;
+      font: 500 15px/1.25 var(--head);
+      margin-top: 4px;
+    }
+
+    .scale .labels span {
+      position: absolute;
+      top: 0;
+      width: 150px;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+
+    .scale .piece {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .scale .piece.dragging {
+      cursor: grabbing;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .25));
+      z-index: 60;
+    }
+
+    .scale .mini {
+      width: 96px;
+      padding: 4px 6px 6px;
+    }
+
+    .scale .mini .mk {
+      height: 24px;
+    }
+
+    .err {
+      color: var(--bad);
+      font-size: 15px;
+      min-height: 22px;
+      margin-top: 10px;
+    }
+
+    .answers .btn {
+      min-width: 72px;
+      font-size: 20px;
+    }
+
+    /* song intro: titles appear one at a time */
+    .songpick .btn.pending {
+      visibility: hidden;
+    }
+
+    .songpick .btn.appear {
+      animation: appear .35s ease-out;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* Playtime: song-list reminder */
+    .songhelp {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+    }
+
+    .songhelp .pop {
+      position: absolute;
+      right: 0;
+      bottom: 56px;
+      width: 220px;
+      box-sizing: border-box;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
+      padding: 14px 16px;
+      text-align: left;
+    }
+
+    .songhelp .pop h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .songhelp .pop ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .songhelp .pop .x {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: none;
+      border: 0;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+    }
+
+    /* yes / no questions */
+    .ynrow {
+      display: flex;
+      gap: 12px;
+      margin: 14px 0 4px;
+      flex-wrap: wrap;
+    }
+
+    .ynrow .btn {
+      min-width: 120px;
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    .ynrow .btn.sel,
+    .ynrow .btn.ghost.sel:not([disabled]):hover {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .followup {
+      margin-top: 24px;
+    }
+
+    .followup .qtitle {
+      font-size: 18px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+
+<body>
+  <script>
+    /* =====================================================================
+       THE PIANO ROOM — tool choice study prototype (jsPsych 7.3.4)
+       ---------------------------------------------------------------------
+       URL params:
+         ?debug=true          SPACEBAR skips the current screen (rows get skipped: true);
+                              timers keep their real lengths
+         ?start=part2|survey  jump ahead (debug)
+         ?showtime=blocked-spaced (default) | blocked-massed
+                              Part 2 piano order (see SHOWTIME below)
+         ?PROLIFIC_PID=...    stored as participant_id
+       Any of these can also go after # (e.g. #debug&showtime=blocked-massed), for viewers that only pass the hash.
+       Data: one jsPsych row per trial; every trial stores an `events` log
+       (t = ms from trial start). Final screen offers JSON/CSV + copy.
+       ===================================================================== */
+    const URLP = new URLSearchParams(location.search), HASHP = new URLSearchParams(location.hash.slice(1));
+    const param = k => URLP.get(k) ?? HASHP.get(k);
+    // ?debug=true (self-hosted) or #debug (claude.ai viewer, which passes only the hash): spacebar skips any screen
+    // Debug mode looks and behaves exactly like production; the only difference is that SPACEBAR skips the current screen.
+    const DEBUG = ['1', 'true'].includes(URLP.get('debug')) || HASHP.has('debug');
+    const START = param('start') || 'intro';
+    const SHOWTIME_ORDERS = ['blocked-spaced', 'blocked-massed'];
+    const SHOWTIME_ORDER = param('showtime') || 'blocked-spaced';
+
+    const CONFIG = {
+      BPM: 100,
+      KEY_MIDI: [60, 62, 64, 65, 67, 69, 71, 72],            // C major, C4–C5, same for every piano
+      TOUR_FREEPLAY_S: 10,                              // time with each piano on its tour (clock starts at the first key press)
+      EXPLORE_S: 120,                                   // Part 1 free exploration
+      SONG_S: 60,                                       // Part 2 time per song
+      SONGS_PER_PIANO: 2,
+      BUMPERS_IDLE_RESET_S: 2.5,                        // bumpers restart the tune after this much silence
+      ASYNC_LONG_S: 0.4,                                // async: hold at least this long → half note, else quarter
+      NOTE_GAP_S: 0.1,                                  // played-back sequences: each note stops this long before the next one starts
+    };
+    const BEAT = 60 / CONFIG.BPM;
+
+    /* ---------- songs: loaded from songs.json (see the instructions at the top of that file) ----------
+       Notes are written NOTE:LENGTH, NOTE in C4 D4 E4 F4 G4 A4 B4 C5, LENGTH q (quarter) or h (half).
+       Internally each song is [[keyIndex 0–7, beats], …]. */
+    const q = 1, h = 2;
+    const NOTE_INDEX = { C4: 0, D4: 1, E4: 2, F4: 3, G4: 4, A4: 5, B4: 6, C5: 7 };
+    const LENGTHS = { q, h };
+    let SONG_BANK = {}, SONGS = {};
+    function parseNotes(str, where) {
+      if (typeof str !== 'string' || !str.trim()) throw new Error(`${where}: "notes" must be a non-empty text string.`);
+      return str.trim().split(/\s+/).map(tok => {
+        const [n, d = 'q', extra] = tok.split(':');
+        if (!(n in NOTE_INDEX) || !(d in LENGTHS) || extra !== undefined)
+          throw new Error(`${where}: can't read "${tok}". Use one of C4 D4 E4 F4 G4 A4 B4 C5, then :q (quarter) or :h (half), e.g. G4:h.`);
+        return [NOTE_INDEX[n], LENGTHS[d]];
+      });
+    }
+    async function loadSongs() {
+      let res;
+      try { res = await fetch('songs.json', { cache: 'no-store' }); }
+      catch (e) { throw new Error(`Couldn't load songs.json (${e.message}). It must sit next to this page, and the page must be served over http(s), not opened as a local file.`); }
+      if (!res.ok) throw new Error(`Couldn't load songs.json (HTTP ${res.status}). It must sit next to this page.`);
+      let j; try { j = JSON.parse(await res.text()); } catch (e) { throw new Error(`songs.json isn't valid JSON: ${e.message}`); }
+      if (!j || !Array.isArray(j.songs)) throw new Error('songs.json needs a "songs" list.');
+      const bank = {};
+      j.songs.forEach((s, i) => {
+        const where = `songs.json, song ${i + 1}${s && s.title ? ` ("${s.title}")` : ''}`;
+        if (!s || typeof s.id !== 'string' || !/^[A-Za-z0-9_-]+$/.test(s.id)) throw new Error(`${where}: "id" must be letters, digits, - or _ (no spaces).`);
+        if (bank[s.id]) throw new Error(`${where}: the id "${s.id}" is used twice.`);
+        if (typeof s.title !== 'string' || !s.title.trim()) throw new Error(`${where}: needs a "title".`);
+        bank[s.id] = { title: s.title.trim(), notes: parseNotes(s.notes, where) };
+      });
+      const need = 8;                                   // the song piano has 8 keys
+      const n = Object.keys(bank).length;
+      if (n < need) throw new Error(`songs.json has ${n} songs; at least ${need} are needed (the song piano has 8 keys).`);
+      SONG_BANK = bank;
+      SONGS = Object.fromEntries(Object.entries(bank).map(([k, v]) => [k, v.notes]));
+    }
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    /* ---------- instruments & identities ---------- */
+    const KINDS = ['base', 'song', 'bumpers', 'async'];
+    const IDENTITIES = [                                  // Okabe–Ito hues + redundant emblem
+      { id: 'red', name: 'Red Piano', color: '#e0642a', text: '#c04a14', ink: '#1a0d05', emblem: '▲' },
+      { id: 'blue', name: 'Blue Piano', color: '#3a9ad9', text: '#1c74b0', ink: '#06121c', emblem: '●' },
+      { id: 'yellow', name: 'Yellow Piano', color: '#f0e442', text: '#807500', ink: '#1c1a05', emblem: '■' },
+      { id: 'pink', name: 'Pink Piano', color: '#d77fb0', text: '#b04a86', ink: '#1f0a16', emblem: '◆' },
+    ];
+
+    /* =====================================================================
+       RANDOMIZATION (stored as data properties)
+       ===================================================================== */
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const identityPerm = shuffle(IDENTITIES);
+    const PIANOS = {};
+    KINDS.forEach((k, i) => PIANOS[k] = { kind: k, ident: identityPerm[i] });
+    const ROOM_ORDER = shuffle(KINDS);          // room positions (TL, TR, BL, BR) and gallery order
+    const TOUR_ORDER = shuffle(KINDS);          // unlock order
+    // Part 2 (Showtime) piano sequence, CONFIG.SONGS_PER_PIANO songs per piano:
+    //   blocked-spaced: every piano once in a random order, then again in a new random order (ABCD DBAC);
+    //                   no piano twice in a row across a block boundary ("pseudorandomized")
+    //   blocked-massed: each piano's songs back to back (AABBCCDD); which piano is A, B, … is random
+    function makeShowtimeSequence(order) {
+      if (order === 'blocked-massed') return shuffle(KINDS).flatMap(k => Array(CONFIG.SONGS_PER_PIANO).fill(k));
+      const seq = [];
+      for (let b = 0; b < CONFIG.SONGS_PER_PIANO; b++) {
+        let block;
+        do { block = shuffle(KINDS); } while (seq.length && block[0] === seq[seq.length - 1]);
+        seq.push(...block);
+      }
+      return seq;
+    }
+    const SHOWTIME_SEQ = makeShowtimeSequence(SHOWTIME_ORDER);
+    // song piano: key i plays SONG_KEYMAP[i] (8 random songs from the bank), fixed for the whole session.
+    // In a Part 2 trial, if the chosen song isn't on a key, it temporarily replaces the song on one random
+    // key for THAT trial only; the base mapping never changes. Each trial logs the mapping it used.
+    let SONG_KEYMAP = [];                                  // filled once songs.json has loaded
+    let SONG_ORDER = [];                                   // order of the song-choice buttons (random, fixed for the session)
+    const PARTICIPANT = param('PROLIFIC_PID') || ('P' + Math.random().toString(36).slice(2, 10));
+    const STATE = { unlocked: new Set(), played: {} };   // played: songId -> times chosen
+    if (START !== 'intro') KINDS.forEach(k => STATE.unlocked.add(k));
+
+    /* =====================================================================
+       AUDIO ENGINE (one timbre for every piano)
+       ===================================================================== */
+    const AE = {
+      ctx: null, out: null, live: new Set(),
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          this.out = this.ctx.createGain(); this.out.gain.value = 0.55;
+          this.out.connect(this.ctx.createDynamicsCompressor()).connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      get now() { return this.ctx.currentTime; },
+      // A voice can be cut at any time, including before it starts (scheduled notes).
+      voice(midi, t) {
+        const c = this.ctx, f = 440 * Math.pow(2, (midi - 69) / 12);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0, c.currentTime);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.32, t + 0.006);
+        g.gain.setTargetAtTime(0.11, t + 0.006, 0.35);
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(5000, t); lp.frequency.setTargetAtTime(1400, t, 0.25);
+        const o1 = c.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f;
+        const o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+        const g2 = c.createGain(); g2.gain.value = 0.22;
+        o1.connect(lp); o2.connect(g2).connect(lp); lp.connect(g).connect(this.out);
+        o1.start(t); o2.start(t);
+        let offAt = Infinity;
+        const v = {
+          stop: ts => {
+            ts = Math.max(ts, c.currentTime);
+            if (ts >= offAt) return;
+            offAt = ts;
+            if (ts <= t) {                       // not started yet: never sound
+              g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(0, c.currentTime);
+              try { o1.stop(t); o2.stop(t); } catch (e) { }
+              return;
+            }
+            g.gain.cancelScheduledValues(ts);
+            g.gain.setTargetAtTime(0, ts, 0.035);
+            try { o1.stop(ts + 0.3); o2.stop(ts + 0.3); } catch (e) { }
+          }
+        };
+        this.live.add(v);
+        return v;
+      },
+      playSeq(notes) {   // notes: [{midi,on,off}] absolute audio time
+        const vs = notes.map(n => { const v = this.voice(n.midi, n.on); v.stop(n.off); return v; });
+        return { stop: ts => vs.forEach(v => v.stop(ts)) };
+      },
+      killAll() { if (!this.ctx) return; const t = this.now; this.live.forEach(v => v.stop(t)); this.live.clear(); },
+      chime() {   // unlock jingle (chip timbre, clearly not a piano)
+        const c = this.ctx, t = c.currentTime + 0.02;
+        [76, 79, 84, 88].forEach((m, i) => {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'square'; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+          g.gain.setValueAtTime(0.0001, t + i * 0.08); g.gain.linearRampToValueAtTime(0.05, t + i * 0.08 + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.08 + 0.25);
+          o.connect(g).connect(this.out); o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.3);
+        });
+      },
+    };
+
+    function songToNotes(song, t0, keyOverride) {
+      let t = t0; const out = [];
+      song.forEach(([k, b]) => {
+        out.push({ key: keyOverride ?? k, midi: CONFIG.KEY_MIDI[k], on: t, off: t + b * BEAT - CONFIG.NOTE_GAP_S });
+        t += b * BEAT;
+      });
+      return out;
+    }
+    const songMidi = s => s.map(([k]) => CONFIG.KEY_MIDI[k]);
+    const songDur = s => s.reduce((a, [, b]) => a + b, 0) * BEAT;
+
+    /* =====================================================================
+       INSTRUMENTS
+       o = { light(i,on), marks(buf), onPerform(note), getTune() -> midi[], songForKey(i), log(type,data) }
+       "Performed" notes are what a take records: for base/bumpers/song what sounded,
+       for async what was entered (silently).
+       ===================================================================== */
+    class BaseInstr {
+      constructor(o) { this.o = o; this.held = {}; }
+      down(i) { this._start(i, CONFIG.KEY_MIDI[i]); }
+      _start(i, midi) {
+        if (this.held[i]) this.up(i);
+        const t = AE.now, v = AE.voice(midi, t), n = { key: i, midi, on: t, off: null };
+        this.held[i] = { v, n }; this.o.light(i, true); this.o.onPerform(n);
+        this.o.log('sound', { key: i, midi });
+      }
+      up(i) {
+        const h = this.held[i]; if (!h) return;
+        const t = AE.now; h.v.stop(t); h.n.off = t; delete this.held[i]; this.o.light(i, false);
+      }
+      allOff() { Object.keys(this.held).forEach(k => this.up(+k)); }
+      reset() { this.allOff(); }
+      busy() { return Object.keys(this.held).length > 0; }
+    }
+
+    class BumpersInstr extends BaseInstr {
+      constructor(o) { super(o); this.idx = 0; this.lastAct = -1e9; }
+      down(i) {
+        const t = AE.now, tune = this.o.getTune();
+        if (t - this.lastAct > CONFIG.BUMPERS_IDLE_RESET_S && !Object.keys(this.held).length) this.idx = 0;
+        const midi = tune[this.idx % tune.length];
+        this.o.log('bumper_step', { idx: this.idx });
+        this.idx = (this.idx + 1) % tune.length; this.lastAct = t;
+        this._start(i, midi);
+      }
+      up(i) { super.up(i); this.lastAct = AE.now; }
+      reset() { super.reset(); this.idx = 0; this.lastAct = -1e9; }
+    }
+
+    class SongInstr {   // one tune at a time; a new key stops the current tune; the playing key stops it
+      constructor(o) { this.o = o; this.play = null; this.notes = []; this.timer = null; this.lit = null; }
+      down(i) {
+        if (this.lit === i) { this._stop(AE.now); this.o.log('song_stop', { key: i }); return; }
+        const t = AE.now + 0.01; this._stop(t);
+        const { id, song } = this.o.songForKey(i);
+        const notes = songToNotes(song, t, i);
+        this.notes = notes; this.play = AE.playSeq(notes);
+        notes.forEach(n => this.o.onPerform(n));
+        this.lit = i; this.o.light(i, true);
+        this.timer = setTimeout(() => { this.o.light(i, false); this.lit = null; }, songDur(song) * 1000);
+        this.o.log('song_start', { key: i, song_id: id });
+      }
+      up() { }
+      busy() { return this.lit !== null; }
+      _stop(t) {
+        if (!this.play) return;
+        this.play.stop(t);
+        this.notes.forEach(n => { if (n.on >= t) n.cancelled = true; else if (n.off > t) n.off = t; });
+        this.play = null; clearTimeout(this.timer);
+        if (this.lit !== null) { this.o.light(this.lit, false); this.lit = null; }
+      }
+      allOff() { this._stop(AE.now); }
+      reset() { this.allOff(); }
+    }
+
+    class AsyncInstr {  // silent entry; each note is a quarter or (if held) a half; GO plays the sequence
+      constructor(o) { this.o = o; this.buf = []; this.held = {}; this.play = null; this.timers = []; }
+      down(i) {
+        if (this.held[i]) this.up(i);
+        this._stopPlay();
+        const n = { key: i, midi: CONFIG.KEY_MIDI[i], long: false, held: true, pressed_at: AE.now };
+        n.timer = setTimeout(() => { n.long = true; this.o.marks(this.buf); }, CONFIG.ASYNC_LONG_S * 1000);
+        this.held[i] = n; this.buf.push(n); this.o.light(i, true); this.o.marks(this.buf); this.o.onPerform(n);
+      }
+      up(i) {
+        const n = this.held[i]; if (!n) return;
+        clearTimeout(n.timer); n.held = false; n.long = AE.now - n.pressed_at >= CONFIG.ASYNC_LONG_S;
+        delete this.held[i]; this.o.light(i, false); this.o.marks(this.buf);
+      }
+      seqNotes(t0 = 0) {   // sequence → timed notes
+        let t = t0;
+        return this.buf.map(n => { const b = n.long ? h : q, o = { key: n.key, midi: n.midi, on: t, off: t + b * BEAT - CONFIG.NOTE_GAP_S, beats: b }; t += b * BEAT; return o; });
+      }
+      go() {
+        this._stopPlay(); Object.keys(this.held).forEach(k => this.up(+k));
+        if (!this.buf.length) return 0;
+        const notes = this.seqNotes(AE.now + 0.05);
+        this.play = AE.playSeq(notes); this.playUntil = notes[notes.length - 1].off;
+        const base = AE.now;
+        notes.forEach(n => {
+          this.timers.push(setTimeout(() => this.o.light(n.key, true), (n.on - base) * 1000));
+          this.timers.push(setTimeout(() => this.o.light(n.key, false), (n.off - base) * 1000));
+        });
+        return notes[notes.length - 1].off - base;
+      }
+      _stopPlay() {
+        if (this.play) { this.play.stop(AE.now); this.play = null; }
+        this.timers.forEach(clearTimeout); this.timers = [];
+        for (let i = 0; i < 8; i++) if (!this.held[i]) this.o.light(i, false);
+      }
+      clear() { this._stopPlay(); this.buf = []; this.o.marks(this.buf); }
+      busy() { return Object.keys(this.held).length > 0 || (this.play !== null && AE.now < this.playUntil); }
+      allOff() { Object.keys(this.held).forEach(k => this.up(+k)); this._stopPlay(); }
+      reset() { this.allOff(); this.buf = []; this.o.marks(this.buf); }
+    }
+
+    function makeInstr(kind, o) {
+      return kind === 'base' ? new BaseInstr(o) : kind === 'bumpers' ? new BumpersInstr(o)
+        : kind === 'song' ? new SongInstr(o) : new AsyncInstr(o);
+    }
+    const songKeyFn = i => ({ id: SONG_KEYMAP[i], song: SONGS[SONG_KEYMAP[i]] });
+    // Bumpers with no target song (Part 1, survey reminders): each time the piano is opened it follows the next
+    // song from the main list (shuffled; reshuffled each round without repeating the last song). It loops while open.
+    let tuneQueue = [], lastTune = null;
+    function nextBumpersTune() {
+      if (!tuneQueue.length) {
+        tuneQueue = shuffle(Object.keys(SONGS));
+        if (tuneQueue[0] === lastTune) tuneQueue.push(tuneQueue.shift());
+      }
+      return lastTune = tuneQueue.shift();
+    }
+
+    /* =====================================================================
+       UI HELPERS
+       ===================================================================== */
+    function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+    function pStyle(kind) { const id = PIANOS[kind].ident; return `--pc:${id.color};--pink:${id.ink}`; }
+    function miniPiano(kind) {
+      const id = PIANOS[kind].ident;
+      return `<div class="mini" style="${pStyle(kind)}"><div class="mt"><span>${id.emblem}</span>${id.name.replace(' Piano', '')}</div><div class="mk">${'<i></i>'.repeat(8)}</div></div>`;
+    }
+    // "X Piano" label in text: bold, in the piano's colour (darker shade so it reads on white)
+    function pName(kind) { const id = PIANOS[kind].ident; return `<b style="color:${id.text}">${id.name}</b>`; }
+    // while a piano is being played, the whole page takes a light, muted tint of its colour
+    function setBg(kind) {
+      document.documentElement.style.setProperty('--bg', kind ? `color-mix(in srgb, ${PIANOS[kind].ident.color} 20%, #f6f6f8)` : '#ffffff');
+    }
+    function fmtMinutes(sec) { const m = +(sec / 60).toFixed(1); return m === 1 ? '1 minute' : m + ' minutes'; }   // 120 → "2 minutes", 90 → "1.5 minutes"
+    function fmtTime(s) { s = Math.max(0, Math.ceil(s - 1e-6)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    function makeLogger() {
+      const t0 = performance.now(), events = [];
+      return { t0, events, log: (type, data = {}) => events.push({ t: Math.round(performance.now() - t0), type, ...data }) };
+    }
+    function showOverlay(text, ms, cb) {
+      const o = el(`<div class="overlay"><div class="big">${text}</div></div>`); document.body.appendChild(o);
+      const t = setTimeout(() => { o.remove(); cb && cb(); }, ms);
+      SKIP.overlay = () => { clearTimeout(t); o.remove(); };
+    }
+
+    /* Debug skip: each trial registers a cleanup (timers, piano, sound) via onSkip(fn). */
+    const SKIP = { fn: null, overlay: null };
+    const onSkip = fn => { SKIP.fn = fn; };
+    // countdown shown in the clock element `sel`; calls onEnd once when it reaches 0
+    function timerLoop(display, seconds, sel, onEnd) {
+      const t0 = performance.now();
+      const iv = setInterval(() => {
+        const left = seconds - (performance.now() - t0) / 1000;
+        const clock = display.querySelector(sel);
+        if (clock) clock.textContent = fmtTime(left);
+        if (left <= 0) { clearInterval(iv); onEnd(); }
+      }, 100);
+      return { t0, stop: () => clearInterval(iv) };
+    }
+
+    /* PianoUI — mouse/touch only. Identical layout for every instrument. */
+    function PianoUI(container, kind, hnd, { compact = false } = {}) {
+      const id = PIANOS[kind].ident;
+      const root = el(`<div class="piano ${compact ? 'compact' : ''}" style="${pStyle(kind)}">
     <div class="phead"><span class="emblem">${id.emblem}</span>${id.name}<span class="emblem">${id.emblem}</span></div>
     <div class="keys">${CONFIG.KEY_MIDI.map((_, i) => `<button class="key" data-i="${i}" aria-label="key ${i + 1}"><div class="marks"></div></button>`).join('')}</div>
     <div class="pfoot">${kind === 'async' ? '<button class="btn ghost" data-act="clear">Clear</button><button class="btn" data-act="go">▶ Go</button>' : ''}</div>
   </div>`);
-  container.appendChild(root);
-  const keys = [...root.querySelectorAll('.key')];
-  const ac = new AbortController(), sig = { signal: ac.signal };
-  const down = new Set(); let enabled = true;
-  const press = (i, src) => {
-    if (!enabled || down.has(i)) return;
-    if (kind === 'song' && down.size) return;      // song piano: one key at a time
-    down.add(i); hnd.down(i, src);
-  };
-  const release = (i, src) => { if (!down.has(i)) return; down.delete(i); hnd.up(i, src); };
-  keys.forEach((k, i) => {
-    k.addEventListener('pointerdown', e => { e.preventDefault(); try { k.setPointerCapture(e.pointerId); } catch (_) {} press(i, e.pointerType); }, sig);
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => k.addEventListener(ev, e => release(i, e.pointerType), sig));
-    k.addEventListener('contextmenu', e => e.preventDefault(), sig);
-    k.addEventListener('keydown', e => e.preventDefault(), sig);   // no keyboard playing (incl. Space/Enter on a focused key)
-  });
-  root.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => enabled && !b.disabled && hnd[b.dataset.act] && hnd[b.dataset.act](), sig));
-  return {
-    root,
-    light: (i, on) => keys[i] && keys[i].classList.toggle('on', on),
-    marks: buf => {
-      keys.forEach(k => k.firstElementChild.innerHTML = '');
-      buf.forEach((n, j) => {
-        // a held key's circle stretches downward until it counts as a long note, then stays long
-        const grow = n.held && !n.long ? ` grow" style="animation-duration:${CONFIG.ASYNC_LONG_S}s;animation-delay:-${Math.max(0, AE.now - n.pressed_at).toFixed(3)}s` : '';
-        keys[n.key].firstElementChild.insertAdjacentHTML('beforeend', `<span class="mark ${n.long ? 'long' : ''}${grow}">${j + 1}</span>`);
+      container.appendChild(root);
+      const keys = [...root.querySelectorAll('.key')];
+      const ac = new AbortController(), sig = { signal: ac.signal };
+      const down = new Set(); let enabled = true;
+      const press = (i, src) => {
+        if (!enabled || down.has(i)) return;
+        if (kind === 'song' && down.size) return;      // song piano: one key at a time
+        down.add(i); hnd.down(i, src);
+      };
+      const release = (i, src) => { if (!down.has(i)) return; down.delete(i); hnd.up(i, src); };
+      keys.forEach((k, i) => {
+        k.addEventListener('pointerdown', e => { e.preventDefault(); try { k.setPointerCapture(e.pointerId); } catch (_) { } press(i, e.pointerType); }, sig);
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => k.addEventListener(ev, e => release(i, e.pointerType), sig));
+        k.addEventListener('contextmenu', e => e.preventDefault(), sig);
+        k.addEventListener('keydown', e => e.preventDefault(), sig);   // no keyboard playing (incl. Space/Enter on a focused key)
       });
-    },
-    setEnabled(v) { enabled = v; root.classList.toggle('disabled', !v); if (!v) [...down].forEach(i => release(i, 'disable')); },
-    destroy() { [...down].forEach(i => release(i, 'destroy')); ac.abort(); root.remove(); },
-  };
-}
+      root.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => enabled && !b.disabled && hnd[b.dataset.act] && hnd[b.dataset.act](), sig));
+      return {
+        root,
+        light: (i, on) => keys[i] && keys[i].classList.toggle('on', on),
+        marks: buf => {
+          keys.forEach(k => k.firstElementChild.innerHTML = '');
+          buf.forEach((n, j) => {
+            // a held key's circle stretches downward until it counts as a long note, then stays long
+            const grow = n.held && !n.long ? ` grow" style="animation-duration:${CONFIG.ASYNC_LONG_S}s;animation-delay:-${Math.max(0, AE.now - n.pressed_at).toFixed(3)}s` : '';
+            keys[n.key].firstElementChild.insertAdjacentHTML('beforeend', `<span class="mark ${n.long ? 'long' : ''}${grow}">${j + 1}</span>`);
+          });
+        },
+        setEnabled(v) { enabled = v; root.classList.toggle('disabled', !v); if (!v) [...down].forEach(i => release(i, 'disable')); },
+        destroy() { [...down].forEach(i => release(i, 'destroy')); ac.abort(); root.remove(); },
+      };
+    }
 
-/* Wire PianoUI <-> instrument <-> logger */
-function mountPiano(container, kind, logger, { getTune = null, songForKey = songKeyFn, onPerform = () => {}, compact = false, onAct = () => {} } = {}) {
-  let ui;
-  if (!getTune && kind === 'bumpers') {               // no target song: bumpers takes the next song from the list
-    const sid = nextBumpersTune(), midi = songMidi(SONGS[sid]);
-    logger.log('bumpers_tune', { piano: kind, song_id: sid });
-    getTune = () => midi;
-  }
-  const instr = makeInstr(kind, {
-    light: (i, on) => ui && ui.light(i, on),
-    marks: buf => ui && ui.marks(buf),
-    onPerform, getTune, songForKey,
-    log: (type, d) => logger.log(type, { piano: kind, ...d }),
-  });
-  ui = PianoUI(container, kind, {
-    down: (i, src) => { AE.init(); logger.log('down', { piano: kind, key: i, src }); instr.down(i); onAct('down', i); },
-    up:   (i, src) => { logger.log('up',   { piano: kind, key: i, src }); instr.up(i);   onAct('up', i); },
-    go:    () => { AE.init(); logger.log('go',    { piano: kind, n_notes: instr.buf.length }); instr.go(); onAct('go'); },
-    clear: () => { logger.log('clear', { piano: kind, n_notes: instr.buf.length }); instr.clear(); onAct('clear'); },
-  }, { compact });
-  return { ui, instr, destroy() { instr.reset(); ui.destroy(); } };
-}
+    /* Wire PianoUI <-> instrument <-> logger */
+    function mountPiano(container, kind, logger, { getTune = null, songForKey = songKeyFn, onPerform = () => { }, compact = false, onAct = () => { } } = {}) {
+      let ui;
+      if (!getTune && kind === 'bumpers') {               // no target song: bumpers takes the next song from the list
+        const sid = nextBumpersTune(), midi = songMidi(SONGS[sid]);
+        logger.log('bumpers_tune', { piano: kind, song_id: sid });
+        getTune = () => midi;
+      }
+      const instr = makeInstr(kind, {
+        light: (i, on) => ui && ui.light(i, on),
+        marks: buf => ui && ui.marks(buf),
+        onPerform, getTune, songForKey,
+        log: (type, d) => logger.log(type, { piano: kind, ...d }),
+      });
+      ui = PianoUI(container, kind, {
+        down: (i, src) => { AE.init(); logger.log('down', { piano: kind, key: i, src }); instr.down(i); onAct('down', i); },
+        up: (i, src) => { logger.log('up', { piano: kind, key: i, src }); instr.up(i); onAct('up', i); },
+        go: () => { AE.init(); logger.log('go', { piano: kind, n_notes: instr.buf.length }); instr.go(); onAct('go'); },
+        clear: () => { logger.log('clear', { piano: kind, n_notes: instr.buf.length }); instr.clear(); onAct('clear'); },
+      }, { compact });
+      return { ui, instr, destroy() { instr.reset(); ui.destroy(); } };
+    }
 
-/* Room map */
-// mode 'unlock' (Part 1 tours) or 'play' (Part 2: all pianos unlocked, only `next` is clickable;
-// clicks on the other pianos call onOther(kind))
-function renderRoom(container, next, onPick, { mode = 'unlock', onOther = () => {} } = {}) {
-  const POS = [[22, 28], [78, 28], [22, 74], [78, 74]];
-  const room = el(`<div class="room"><div class="rug"></div><div class="door"></div></div>`);
-  ROOM_ORDER.forEach((k, idx) => {
-    const unlocked = STATE.unlocked.has(k), play = mode === 'play';
-    const cls = k === next && (play || !unlocked) ? 'next' : (unlocked || play ? 'done' : 'locked');
-    const tag = play ? (k === next ? 'Click to play' : '') : unlocked ? '✓ Unlocked' : (k === next ? 'Click to unlock' : 'Locked');
-    const slot = el(`<div class="slot ${cls}" style="left:${POS[idx][0]}%;top:${POS[idx][1]}%">${miniPiano(k)}<div class="tag"${tag ? '' : ' style="visibility:hidden"'}>${tag || '·'}</div></div>`);
-    let picked = false;
-    if (k === next) slot.addEventListener('click', () => { if (picked) return; picked = true; onPick(slot); });
-    else if (play) slot.addEventListener('click', () => onOther(k));
-    room.appendChild(slot);
-  });
-  container.appendChild(room);
-}
+    /* Room map */
+    // mode 'unlock' (Part 1 tours) or 'play' (Part 2: all pianos unlocked, only `next` is clickable;
+    // clicks on the other pianos call onOther(kind))
+    function renderRoom(container, next, onPick, { mode = 'unlock', onOther = () => { } } = {}) {
+      const POS = [[22, 28], [78, 28], [22, 74], [78, 74]];
+      const room = el(`<div class="room"><div class="rug"></div><div class="door"></div></div>`);
+      ROOM_ORDER.forEach((k, idx) => {
+        const unlocked = STATE.unlocked.has(k), play = mode === 'play';
+        const cls = k === next && (play || !unlocked) ? 'next' : (unlocked || play ? 'done' : 'locked');
+        const tag = play ? (k === next ? 'Click to play' : '') : unlocked ? '✓ Unlocked' : (k === next ? 'Click to unlock' : 'Locked');
+        const slot = el(`<div class="slot ${cls}" style="left:${POS[idx][0]}%;top:${POS[idx][1]}%">${miniPiano(k)}<div class="tag"${tag ? '' : ' style="visibility:hidden"'}>${tag || '·'}</div></div>`);
+        let picked = false;
+        if (k === next) slot.addEventListener('click', () => { if (picked) return; picked = true; onPick(slot); });
+        else if (play) slot.addEventListener('click', () => onOther(k));
+        room.appendChild(slot);
+      });
+      container.appendChild(room);
+    }
 
-/* =====================================================================
-   jsPsych PLUGINS
-   ===================================================================== */
-const PT = jsPsychModule.ParameterType;
+    /* =====================================================================
+       jsPsych PLUGINS
+       ===================================================================== */
+    const PT = jsPsychModule.ParameterType;
 
-/* ---- generic screen ---- */
-class ScreenPlugin {
-  static info = { name: 'game-screen', parameters: {
-    html: { type: PT.HTML_STRING, default: '' }, button: { type: PT.STRING, default: 'Continue' }, phase: { type: PT.STRING, default: '' },
-    bg: { type: PT.STRING, default: null },
-    lock_s: { type: PT.FLOAT, default: 0 } } };          // instruction screens: the button stays disabled this long
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display, trial) {
-    const t0 = performance.now();
-    if (trial.bg) setBg(trial.bg);
-    display.innerHTML = `<div class="panel">${trial.html}<div class="row" style="margin-top:24px"><button class="btn" id="go"${trial.lock_s ? ' disabled' : ''}>${trial.button}</button></div></div>`;
-    const go = display.querySelector('#go');
-    const lock = trial.lock_s ? setTimeout(() => { go.disabled = false; }, trial.lock_s * 1000) : null;
-    onSkip(() => { clearTimeout(lock); return { phase: trial.phase }; });
-    go.onclick = () => { AE.init(); this.jsPsych.finishTrial({ phase: trial.phase, rt: Math.round(performance.now() - t0) }); };
-  }
-}
+    /* ---- generic screen ---- */
+    class ScreenPlugin {
+      static info = {
+        name: 'game-screen', parameters: {
+          html: { type: PT.HTML_STRING, default: '' }, button: { type: PT.STRING, default: 'Continue' }, phase: { type: PT.STRING, default: '' },
+          bg: { type: PT.STRING, default: null },
+          lock_s: { type: PT.FLOAT, default: 0 },              // instruction screens: the button stays disabled this long
+          confetti: { type: PT.BOOL, default: false }
+        }
+      };
+      constructor(jsPsych) { this.jsPsych = jsPsych; }
+      trial(display, trial) {
+        const t0 = performance.now();
+        if (trial.bg) setBg(trial.bg);
+        display.innerHTML = `<div class="panel"${trial.confetti ? ' style="position:relative;z-index:2"' : ''}>${trial.html}<div class="row" style="margin-top:24px"><button class="btn" id="go"${trial.lock_s ? ' disabled' : ''}>${trial.button}</button></div></div>`;
+        const go = display.querySelector('#go');
+        const lock = trial.lock_s ? setTimeout(() => { go.disabled = false; }, trial.lock_s * 1000) : null;
+        const stopConfetti = trial.confetti ? startConfetti(display) : () => { };
+        onSkip(() => { clearTimeout(lock); stopConfetti(); return { phase: trial.phase }; });
+        go.onclick = () => { AE.init(); stopConfetti(); this.jsPsych.finishTrial({ phase: trial.phase, rt: Math.round(performance.now() - t0) }); };
+      }
+    }
 
-/* ---- sound check: how many notes did you hear? ---- */
-class SoundCheckPlugin {
-  static info = { name: 'sound-check', parameters: {} };
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display) {
-    const L = makeLogger(); let n = 0, plays = 0, playing = false; const attempts = [];
-    onSkip(() => ({ phase: 'sound_check', attempts, n_attempts: attempts.length, events: L.events }));
-    display.innerHTML = `<div class="panel center"><h2>Sound check</h2>
+    /* ---- sound check: how many notes did you hear? ---- */
+    class SoundCheckPlugin {
+      static info = { name: 'sound-check', parameters: {} };
+      constructor(jsPsych) { this.jsPsych = jsPsych; }
+      trial(display) {
+        const L = makeLogger(); let n = 0, plays = 0, playing = false; const attempts = [];
+        onSkip(() => ({ phase: 'sound_check', attempts, n_attempts: attempts.length, events: L.events }));
+        display.innerHTML = `<div class="panel center"><h2>Sound check</h2>
       <p>Please find a quiet place and turn up your sound.</p>
       <div class="row" style="margin:18px 0"><button class="btn playbig" id="play" aria-label="play">▶</button></div>
       <p class="q" style="margin-top:4px">How many notes did you just hear?</p>
       <div class="row answers">${[2, 3, 4].map(k => `<button class="btn ghost" data-n="${k}" disabled>${k}</button>`).join('')}</div>
       <p class="err" id="msg"></p>
       <div class="row" style="margin-top:10px"><button class="btn" id="go" disabled>Continue</button></div></div>`;
-    const $ = s => display.querySelector(s), ans = [...display.querySelectorAll('[data-n]')];
-    const newTrial = () => { n = 2 + Math.floor(Math.random() * 3); plays = 0; };
-    newTrial();
-    $('#play').onclick = () => {
-      AE.init(); if (playing) return; playing = true; plays++;
-      let prev = -1; const t0 = AE.now + 0.1, notes = [];
-      for (let j = 0; j < n; j++) { let k; do { k = Math.floor(Math.random() * 8); } while (k === prev); prev = k; notes.push({ midi: CONFIG.KEY_MIDI[k], on: t0 + j * 0.5, off: t0 + j * 0.5 + 0.5 - CONFIG.NOTE_GAP_S }); }
-      AE.playSeq(notes); L.log('play', { n });
-      setTimeout(() => { playing = false; ans.forEach(b => b.disabled = false); }, (n * 0.5 + 0.2) * 1000);
-    };
-    ans.forEach(b => b.onclick = () => {
-      const r = +b.dataset.n, ok = r === n; attempts.push({ n, response: r, correct: ok, plays });
-      L.log('answer', { n, response: r, correct: ok });
-      ans.forEach(x => x.disabled = true);
-      if (ok) { $('#msg').style.color = 'var(--good)'; $('#msg').textContent = 'Correct!'; $('#go').disabled = false; $('#play').disabled = true; }
-      else { $('#msg').style.color = 'var(--bad)'; $('#msg').textContent = 'Not quite — check your sound then try again.'; newTrial(); }
-    });
-    $('#go').onclick = () => this.jsPsych.finishTrial({ phase: 'sound_check', attempts, n_attempts: attempts.length, events: L.events });
-  }
-}
+        const $ = s => display.querySelector(s), ans = [...display.querySelectorAll('[data-n]')];
+        const newTrial = () => { n = 2 + Math.floor(Math.random() * 3); plays = 0; };
+        newTrial();
+        $('#play').onclick = () => {
+          AE.init(); if (playing) return; playing = true; plays++;
+          let prev = -1; const t0 = AE.now + 0.1, notes = [];
+          for (let j = 0; j < n; j++) { let k; do { k = Math.floor(Math.random() * 8); } while (k === prev); prev = k; notes.push({ midi: CONFIG.KEY_MIDI[k], on: t0 + j * 0.5, off: t0 + j * 0.5 + 0.5 - CONFIG.NOTE_GAP_S }); }
+          AE.playSeq(notes); L.log('play', { n });
+          setTimeout(() => { playing = false; ans.forEach(b => b.disabled = false); }, (n * 0.5 + 0.2) * 1000);
+        };
+        ans.forEach(b => b.onclick = () => {
+          const r = +b.dataset.n, ok = r === n; attempts.push({ n, response: r, correct: ok, plays });
+          L.log('answer', { n, response: r, correct: ok });
+          ans.forEach(x => x.disabled = true);
+          if (ok) { $('#msg').style.color = 'var(--good)'; $('#msg').textContent = 'Correct!'; $('#go').disabled = false; $('#play').disabled = true; }
+          else { $('#msg').style.color = 'var(--bad)'; $('#msg').textContent = 'Not quite — check your sound then try again.'; newTrial(); }
+        });
+        $('#go').onclick = () => this.jsPsych.finishTrial({ phase: 'sound_check', attempts, n_attempts: attempts.length, events: L.events });
+      }
+    }
 
-/* ---- Part 1a: unlock + tour. No description of the piano: exactly T seconds from the first key press, then the piano locks ---- */
-class TourPlugin {
-  static info = { name: 'piano-tour', parameters: { kind: { type: PT.STRING, default: 'base' }, tour_index: { type: PT.INT, default: 0 } } };
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display, trial) {
-    const kind = trial.kind, L = makeLogger(), id = PIANOS[kind].ident;
-    const data = { phase: 'tour', piano: kind, identity: id.id, tour_index: trial.tour_index };
-    display.innerHTML = `<h2 class="center">${STATE.unlocked.size === 0 ? 'Unlock the first piano' : 'Unlock the next piano'}</h2><div id="roomwrap"></div>`;
-    renderRoom(display.querySelector('#roomwrap'), kind, slot => {
-      data.unlock_rt = Math.round(performance.now() - L.t0); L.log('unlock_click');
-      AE.chime(); slot.classList.add('unlockflash'); startT = setTimeout(startTour, 550);
-    });
-    let startT = null, tourIv = null, tourP = null;
-    onSkip(() => { clearTimeout(startT); clearInterval(tourIv); if (tourP) tourP.destroy(); STATE.unlocked.add(kind); return { ...data }; });
+    /* ---- Part 1a: unlock + tour. No description of the piano: exactly T seconds from the first key press, then the piano locks ---- */
+    class TourPlugin {
+      static info = { name: 'piano-tour', parameters: { kind: { type: PT.STRING, default: 'base' }, tour_index: { type: PT.INT, default: 0 } } };
+      constructor(jsPsych) { this.jsPsych = jsPsych; }
+      trial(display, trial) {
+        const kind = trial.kind, L = makeLogger(), id = PIANOS[kind].ident;
+        const data = { phase: 'tour', piano: kind, identity: id.id, tour_index: trial.tour_index };
+        display.innerHTML = `<h2 class="center">${STATE.unlocked.size === 0 ? 'Unlock the first piano' : 'Unlock the next piano'}</h2><div id="roomwrap"></div>`;
+        renderRoom(display.querySelector('#roomwrap'), kind, slot => {
+          data.unlock_rt = Math.round(performance.now() - L.t0); L.log('unlock_click');
+          AE.chime(); slot.classList.add('unlockflash'); startT = setTimeout(startTour, 550);
+        });
+        let startT = null, tourIv = null, tourP = null;
+        onSkip(() => { clearTimeout(startT); clearInterval(tourIv); if (tourP) tourP.destroy(); STATE.unlocked.add(kind); return { ...data }; });
 
-    const startTour = () => {
-      L.log('tour_start');
-      const T = CONFIG.TOUR_FREEPLAY_S, shown = performance.now();
-      const c = { presses: 0, keys: new Set() };
-      let tStart = null, iv = null;
-      setBg(kind);
-      display.innerHTML = `<div class="panel tourcard"><div><h2 style="margin:0">Meet the ${pName(kind)}</h2>
+        const startTour = () => {
+          L.log('tour_start');
+          const T = CONFIG.TOUR_FREEPLAY_S, shown = performance.now();
+          const c = { presses: 0, keys: new Set() };
+          let tStart = null, iv = null;
+          setBg(kind);
+          display.innerHTML = `<div class="panel tourcard"><div><h2 style="margin:0">Meet the ${pName(kind)}</h2>
           <p style="margin:8px 0 0">Explore what the different keys on the ${pName(kind)} do.</p>
           <p style="margin:4px 0 0">Remember, you'll have to use it to play a few melodies later.</p>
           </div>
           <div class="tourside"><span class="clock" id="clock">${fmtTime(T)}</span><button class="btn" id="next" disabled>Done</button></div></div>
         <div class="center" id="pw"></div>`;
-      const $ = q => display.querySelector(q);
-      const tick = () => {
-        const left = T - (performance.now() - tStart) / 1000;
-        $('#clock').textContent = fmtTime(left);
-        if (left <= 0) {                     // time's up: lock the piano, allow Done
-          clearInterval(iv); P.instr.allOff(); P.ui.setEnabled(false); $('#next').disabled = false; L.log('time_done');
-        }
-      };
-      const P = tourP = mountPiano($('#pw'), kind, L, { onAct: (type, i) => {
-        if (type !== 'down') return;
-        c.presses++; c.keys.add(i);
-        if (tStart === null) { tStart = performance.now(); L.log('timer_start'); iv = tourIv = setInterval(tick, 100); }
-      }});
-      $('#next').onclick = () => {
-        clearInterval(iv); P.destroy(); STATE.unlocked.add(kind);
-        this.jsPsych.finishTrial({ ...data, tour_start_ms: Math.round(shown - L.t0), first_press_ms: tStart === null ? null : Math.round(tStart - L.t0),
-          tour_ms: Math.round(performance.now() - L.t0), n_presses: c.presses, n_distinct_keys: c.keys.size, events: L.events });
-      };
-    };
-  }
-}
+          const $ = q => display.querySelector(q);
+          const tick = () => {
+            const left = T - (performance.now() - tStart) / 1000;
+            $('#clock').textContent = fmtTime(left);
+            if (left <= 0) {                     // time's up: lock the piano, allow Done
+              clearInterval(iv); P.instr.allOff(); P.ui.setEnabled(false); $('#next').disabled = false; L.log('time_done');
+            }
+          };
+          const P = tourP = mountPiano($('#pw'), kind, L, {
+            onAct: (type, i) => {
+              if (type !== 'down') return;
+              c.presses++; c.keys.add(i);
+              if (tStart === null) { tStart = performance.now(); L.log('timer_start'); iv = tourIv = setInterval(tick, 100); }
+            }
+          });
+          $('#next').onclick = () => {
+            clearInterval(iv); P.destroy(); STATE.unlocked.add(kind);
+            this.jsPsych.finishTrial({
+              ...data, tour_start_ms: Math.round(shown - L.t0), first_press_ms: tStart === null ? null : Math.round(tStart - L.t0),
+              tour_ms: Math.round(performance.now() - L.t0), n_presses: c.presses, n_distinct_keys: c.keys.size, events: L.events
+            });
+          };
+        };
+      }
+    }
 
-/* ---- Part 2: before each change of piano, click it in the room ---- */
-class RoomPickPlugin {
-  static info = { name: 'room-pick', parameters: { kind: { type: PT.STRING, default: 'base' }, label: { type: PT.STRING, default: '' }, stage: { type: PT.INT, default: 0 } } };
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display, trial) {
-    const kind = trial.kind, L = makeLogger(), wrong = [];
-    setBg(kind);
-    const data = () => ({ phase: 'stage_intro', piano: kind, identity: PIANOS[kind].ident.id, stage: trial.stage, n_wrong_clicks: wrong.length, wrong_clicks: wrong, events: L.events });
-    display.innerHTML = `<div class="center"><div class="muted" style="font-family:var(--head)">${trial.label}</div>
+    /* ---- Part 2: before each change of piano, click it in the room ---- */
+    class RoomPickPlugin {
+      static info = { name: 'room-pick', parameters: { kind: { type: PT.STRING, default: 'base' }, label: { type: PT.STRING, default: '' }, stage: { type: PT.INT, default: 0 } } };
+      constructor(jsPsych) { this.jsPsych = jsPsych; }
+      trial(display, trial) {
+        const kind = trial.kind, L = makeLogger(), wrong = [];
+        setBg(kind);
+        const data = () => ({ phase: 'stage_intro', piano: kind, identity: PIANOS[kind].ident.id, stage: trial.stage, n_wrong_clicks: wrong.length, wrong_clicks: wrong, events: L.events });
+        display.innerHTML = `<div class="center"><div class="muted" style="font-family:var(--head)">${trial.label}</div>
       <h2 style="margin:4px 0 14px">Click the ${pName(kind)} to play it</h2></div><div id="roomwrap"></div>`;
-    let t = null;
-    renderRoom(display.querySelector('#roomwrap'), kind, slot => {
-      L.log('pick', { piano: kind }); slot.classList.add('unlockflash');
-      const rt = Math.round(performance.now() - L.t0);
-      t = setTimeout(() => this.jsPsych.finishTrial({ ...data(), pick_rt: rt }), 450);
-    }, { mode: 'play', onOther: k => { wrong.push(k); L.log('wrong_click', { piano: k }); } });
-    onSkip(() => { clearTimeout(t); return data(); });
-  }
-}
+        let t = null;
+        renderRoom(display.querySelector('#roomwrap'), kind, slot => {
+          L.log('pick', { piano: kind }); slot.classList.add('unlockflash');
+          const rt = Math.round(performance.now() - L.t0);
+          t = setTimeout(() => this.jsPsych.finishTrial({ ...data(), pick_rt: rt }), 450);
+        }, { mode: 'play', onOther: k => { wrong.push(k); L.log('wrong_click', { piano: k }); } });
+        onSkip(() => { clearTimeout(t); return data(); });
+      }
+    }
 
-/* ---- Song intro ("sneak peek"): hear any of the songs, one at a time ---- */
-class SneakPeekPlugin {
-  static info = { name: 'sneak-peek', parameters: {} };
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display) {
-    const L = makeLogger(); let cur = null, play = null, tmr = null;
-    display.innerHTML = `<div class="panel center"><h2>The songs</h2>
+    /* ---- Song intro ("sneak peek"): hear any of the songs, one at a time ---- */
+    class SneakPeekPlugin {
+      static info = { name: 'sneak-peek', parameters: {} };
+      constructor(jsPsych) { this.jsPsych = jsPsych; }
+      trial(display) {
+        const L = makeLogger(); let cur = null, play = null, tmr = null;
+        display.innerHTML = `<div class="panel center"><h2>The songs</h2>
       <p>Here are the songs in this game. If any are unfamiliar, click it to listen.</p>
       <p class="muted">Don't worry about learning or memorizing them yet — you'll get to listen again later.</p>
       <div class="songpick">${SONG_ORDER.map(k => `<button class="btn ghost pending" data-s="${k}">${esc(SONG_BANK[k].title)}</button>`).join('')}</div>
       <div class="row" style="margin-top:24px"><button class="btn" id="go" disabled>Continue</button></div></div>`;
-    const btns = [...display.querySelectorAll('[data-s]')];
-    // titles appear one per second; Continue unlocks a second after the last one
-    const reveal = [];
-    btns.forEach((b, i) => reveal.push(setTimeout(() => { b.classList.remove('pending'); b.classList.add('appear'); }, 300 + i * 1000)));
-    reveal.push(setTimeout(() => { display.querySelector('#go').disabled = false; }, 300 + btns.length * 1000));
-    const stop = () => { if (play) play.stop(AE.now); play = null; clearTimeout(tmr); btns.forEach(b => b.classList.remove('playing')); cur = null; };
-    btns.forEach(b => b.onclick = () => {
-      AE.init();
-      const sid = b.dataset.s, again = sid === cur;
-      stop();
-      if (again) { L.log('preview_stop', { song_id: sid }); return; }      // clicking the playing song stops it
-      cur = sid; b.classList.add('playing'); L.log('preview', { song_id: sid });
-      play = AE.playSeq(songToNotes(SONGS[sid], AE.now + 0.05));
-      tmr = setTimeout(stop, (songDur(SONGS[sid]) + 0.1) * 1000);
-    });
-    const summary = () => { const ev = L.events.filter(e => e.type === 'preview');
-      return { n_previews: ev.length, songs_previewed: [...new Set(ev.map(e => e.song_id))], preview_sequence: ev.map(e => e.song_id) }; };
-    onSkip(() => { reveal.forEach(clearTimeout); stop(); return { phase: 'sneak_peek', ...summary(), events: L.events }; });
-    display.querySelector('#go').onclick = () => { stop(); this.jsPsych.finishTrial({ phase: 'sneak_peek', ...summary(), rt: Math.round(performance.now() - L.t0), events: L.events }); };
-  }
-}
+        const btns = [...display.querySelectorAll('[data-s]')];
+        // titles appear one per second; Continue unlocks a second after the last one
+        const reveal = [];
+        btns.forEach((b, i) => reveal.push(setTimeout(() => { b.classList.remove('pending'); b.classList.add('appear'); }, 300 + i * 1000)));
+        reveal.push(setTimeout(() => { display.querySelector('#go').disabled = false; }, 300 + btns.length * 1000));
+        const stop = () => { if (play) play.stop(AE.now); play = null; clearTimeout(tmr); btns.forEach(b => b.classList.remove('playing')); cur = null; };
+        btns.forEach(b => b.onclick = () => {
+          AE.init();
+          const sid = b.dataset.s, again = sid === cur;
+          stop();
+          if (again) { L.log('preview_stop', { song_id: sid }); return; }      // clicking the playing song stops it
+          cur = sid; b.classList.add('playing'); L.log('preview', { song_id: sid });
+          play = AE.playSeq(songToNotes(SONGS[sid], AE.now + 0.05));
+          tmr = setTimeout(stop, (songDur(SONGS[sid]) + 0.1) * 1000);
+        });
+        const summary = () => {
+          const ev = L.events.filter(e => e.type === 'preview');
+          return { n_previews: ev.length, songs_previewed: [...new Set(ev.map(e => e.song_id))], preview_sequence: ev.map(e => e.song_id) };
+        };
+        onSkip(() => { reveal.forEach(clearTimeout); stop(); return { phase: 'sneak_peek', ...summary(), events: L.events }; });
+        display.querySelector('#go').onclick = () => { stop(); this.jsPsych.finishTrial({ phase: 'sneak_peek', ...summary(), rt: Math.round(performance.now() - L.t0), events: L.events }); };
+      }
+    }
 
-/* ---- Part 1b: timed free exploration (starts on the last-toured piano) ---- */
-class ExplorePlugin {
-  static info = { name: 'piano-explore', parameters: { duration_s: { type: PT.INT, default: 300 }, initial: { type: PT.STRING, default: 'base' } } };
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display, trial) {
-    const L = makeLogger(), T = trial.duration_s;
-    display.innerHTML = `<div class="playhead" style="margin-bottom:16px"><p>Now, learn to play each piano! Experiment with each one until you're confident you can play any song on them.</p><span class="clock" id="clock">${fmtTime(T)}</span></div>
-      <div class="switchbox"><div class="switchlabel">Switch pianos whenever you like.</div>
+    /* ---- Part 1b: timed free exploration (starts on the last-toured piano) ---- */
+    class ExplorePlugin {
+      static info = { name: 'piano-explore', parameters: { duration_s: { type: PT.INT, default: 300 }, initial: { type: PT.STRING, default: 'base' } } };
+      constructor(jsPsych) { this.jsPsych = jsPsych; }
+      trial(display, trial) {
+        const L = makeLogger(), T = trial.duration_s;
+        display.innerHTML = `<div class="playhead" style="margin-bottom:16px"><p>Now, learn to play each piano! Experiment with each one until you're confident you can play any song on them.</p><span class="clock" id="clock">${fmtTime(T)}</span></div>
+      <div class="playarea"><div class="switchbox"><div class="switchlabel">Switch pianos whenever you like.</div>
         <div class="chooser" style="margin:0">${ROOM_ORDER.map(k => `<div class="opt" data-k="${k}">${miniPiano(k)}</div>`).join('')}</div></div>
-      <div class="center" id="pw"></div>
+      <div class="center" id="pw"></div></div>
       <div class="songhelp"><button class="btn ghost" id="songhelp">Remind me of some songs I can play</button>
         <div class="pop" id="songpop" hidden><button class="x" id="songpopx" aria-label="close">×</button>
           <h3>Songs you could play</h3><ul>${SONG_ORDER.map(k => `<li>${esc(SONG_BANK[k].title)}</li>`).join('')}</ul></div></div>`;
-    // song-list reminder (titles only): opened/closed events are logged
-    const pop = display.querySelector('#songpop');
-    const setPop = (open, why) => { if (pop.hidden !== open) return; pop.hidden = !open; L.log(open ? 'songlist_open' : 'songlist_close', { why }); };
-    display.querySelector('#songhelp').onclick = () => setPop(pop.hidden, 'button');
-    display.querySelector('#songpopx').onclick = () => setPop(false, 'x');
-    const outside = e => { if (!pop.hidden && !e.target.closest('.songhelp')) setPop(false, 'outside'); };
-    document.addEventListener('pointerdown', outside);
-    let P = null, active = null;
-    const opts = [...display.querySelectorAll('.chooser .opt')];
-    const select = (k, why) => {
-      if (k === active) return;
-      if (P) P.destroy();
-      L.log('switch', { from: active, to: k, why });
-      active = k; opts.forEach(o => o.classList.toggle('sel', o.dataset.k === k));
-      const pw = display.querySelector('#pw'); pw.innerHTML = '';
-      P = mountPiano(pw, k, L, { onAct: type => { if (type === 'down' && !timer) startClock(); } }); setBg(k);
-    };
-    let timer = null, clockStart = null, out = null;
-    const result = () => (document.removeEventListener('pointerdown', outside), { phase: 'explore', duration_s: T, initial_piano: trial.initial, timer_start_ms: clockStart, ...summarizeExplore(L.events), events: L.events });
-    const startClock = () => {                // the 2-minute clock starts with the first key press
-      clockStart = Math.round(performance.now() - L.t0); L.log('timer_start');
-      timer = timerLoop(display, T, '#clock', () => {
-        if (P) P.destroy(); P = null; L.log('end'); out = result();
-        showOverlay("Time's up!", 1200, () => this.jsPsych.finishTrial(out));
-      });
-    };
-    opts.forEach(o => o.addEventListener('click', () => select(o.dataset.k, 'click')));
-    select(trial.initial, 'initial');
-    onSkip(() => { if (out) return out; if (timer) timer.stop(); if (P) P.destroy(); L.log('end'); return result(); });
-  }
-}
-// time_on_ms counts only from the clock start (the first key press); switches before it still count as visits
-function summarizeExplore(ev) {
-  const s = { time_on_ms: {}, presses: {}, go: 0, clear: 0, n_switches: 0, first_switch_to: null, first_switch_ms: null, visit_sequence: [] };
-  KINDS.forEach(k => { s.time_on_ms[k] = 0; s.presses[k] = 0; });
-  let cur = null, since = 0, clockOn = false;
-  ev.forEach(e => {
-    if (e.type === 'timer_start') { clockOn = true; since = e.t; }
-    if (e.type === 'switch' || e.type === 'end') {
-      if (cur && clockOn) s.time_on_ms[cur] += e.t - since;
-      if (e.type === 'switch') {
-        if (e.why === 'click') { s.n_switches++; if (!s.first_switch_to) { s.first_switch_to = e.to; s.first_switch_ms = e.t; } }
-        cur = e.to; since = e.t; s.visit_sequence.push(e.to);
+        // song-list reminder (titles only): opened/closed events are logged
+        const pop = display.querySelector('#songpop');
+        const setPop = (open, why) => { if (pop.hidden !== open) return; pop.hidden = !open; L.log(open ? 'songlist_open' : 'songlist_close', { why }); };
+        display.querySelector('#songhelp').onclick = () => setPop(pop.hidden, 'button');
+        display.querySelector('#songpopx').onclick = () => setPop(false, 'x');
+        const outside = e => { if (!pop.hidden && !e.target.closest('.songhelp')) setPop(false, 'outside'); };
+        document.addEventListener('pointerdown', outside);
+        let P = null, active = null;
+        const opts = [...display.querySelectorAll('.chooser .opt')];
+        const select = (k, why) => {
+          if (k === active) return;
+          if (P) P.destroy();
+          L.log('switch', { from: active, to: k, why });
+          active = k; opts.forEach(o => o.classList.toggle('sel', o.dataset.k === k));
+          const pw = display.querySelector('#pw'); pw.innerHTML = '';
+          P = mountPiano(pw, k, L, { onAct: type => { if (type === 'down' && !timer) startClock(); } }); setBg(k);
+        };
+        let timer = null, clockStart = null, out = null;
+        const result = () => (document.removeEventListener('pointerdown', outside), { phase: 'explore', duration_s: T, initial_piano: trial.initial, timer_start_ms: clockStart, ...summarizeExplore(L.events), events: L.events });
+        const startClock = () => {                // the 2-minute clock starts with the first key press
+          clockStart = Math.round(performance.now() - L.t0); L.log('timer_start');
+          timer = timerLoop(display, T, '#clock', () => {
+            if (P) P.destroy(); P = null; L.log('end'); out = result();
+            showOverlay("Time's up!", 1200, () => this.jsPsych.finishTrial(out));
+          });
+        };
+        opts.forEach(o => o.addEventListener('click', () => select(o.dataset.k, 'click')));
+        select(trial.initial, 'initial');
+        onSkip(() => { if (out) return out; if (timer) timer.stop(); if (P) P.destroy(); L.log('end'); return result(); });
       }
     }
-    if (e.type === 'down') s.presses[e.piano]++;
-    if (e.type === 'go') s.go++;
-    if (e.type === 'clear') s.clear++;
-    if (e.type === 'songlist_open') s.n_songlist_opens = (s.n_songlist_opens || 0) + 1;
-  });
-  s.n_songlist_opens = s.n_songlist_opens || 0;
-  s.n_pianos_visited = new Set(s.visit_sequence).size;
-  return s;
-}
-
-/* ---- Part 2: play one song on one piano ----
-   No recording step and no early exit: after the first full listen the piano unlocks; the 60 s clock
-   starts with the first key press and the trial ends when it runs out. Every note played is logged
-   (played_notes, times relative to that first key press). */
-class SongPlugin {
-  static info = { name: 'piano-song', parameters: {
-    kind: { type: PT.STRING, default: 'base' },
-    stage: { type: PT.INT, default: 0 }, song_in_stage: { type: PT.INT, default: 0 }, song_number: { type: PT.INT, default: 1 },
-    piano_visit: { type: PT.INT, default: 0 }, block: { type: PT.INT, default: null },
-    duration_s: { type: PT.INT, default: 60 } } };
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display, trial) {
-    const kind = trial.kind, id = PIANOS[kind].ident, L = makeLogger();
-    setBg(kind);
-    // step 1: pick any song (repeats allowed); same buttons, same order every round
-    display.innerHTML = `<div class="panel center"><h2>What song do you want to play?</h2>
-      <div class="songpick">${SONG_ORDER.map(k => `<button class="btn ghost" data-s="${k}">${esc(SONG_BANK[k].title)}</button>`).join('')}</div></div>`;
-    onSkip(() => ({ phase: 'song', piano: kind, identity: id.id, stage: trial.stage, song_in_stage: trial.song_in_stage, song_number: trial.song_number,
-      piano_visit: trial.piano_visit, block: trial.block, events: L.events }));
-    display.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
-      const sid = b.dataset.s, repeat = !!STATE.played[sid];
-      STATE.played[sid] = (STATE.played[sid] || 0) + 1;
-      L.log('song_pick', { song_id: sid, repeat });
-      this.play(display, trial, sid, repeat, L);
-    });
-  }
-  play(display, trial, sid, repeat, L) {
-    const kind = trial.kind, song = SONGS[sid], id = PIANOS[kind].ident, T = trial.duration_s;
-    const choice_ms = Math.round(performance.now() - L.t0);
-    const keymap = SONG_KEYMAP.slice();                           // this trial's song-piano mapping
-    let swap = null;
-    if (kind === 'song' && !keymap.includes(sid)) {               // hot-swap one key for this trial only
-      const k = Math.floor(Math.random() * 8); swap = { key: k, out: keymap[k], in: sid }; keymap[k] = sid;
-      L.log('song_key_swap', swap);
+    // time_on_ms counts only from the clock start (the first key press); switches before it still count as visits
+    function summarizeExplore(ev) {
+      const s = { time_on_ms: {}, presses: {}, go: 0, clear: 0, n_switches: 0, first_switch_to: null, first_switch_ms: null, visit_sequence: [] };
+      KINDS.forEach(k => { s.time_on_ms[k] = 0; s.presses[k] = 0; });
+      let cur = null, since = 0, clockOn = false;
+      ev.forEach(e => {
+        if (e.type === 'timer_start') { clockOn = true; since = e.t; }
+        if (e.type === 'switch' || e.type === 'end') {
+          if (cur && clockOn) s.time_on_ms[cur] += e.t - since;
+          if (e.type === 'switch') {
+            if (e.why === 'click') { s.n_switches++; if (!s.first_switch_to) { s.first_switch_to = e.to; s.first_switch_ms = e.t; } }
+            cur = e.to; since = e.t; s.visit_sequence.push(e.to);
+          }
+        }
+        if (e.type === 'down') s.presses[e.piano]++;
+        if (e.type === 'go') s.go++;
+        if (e.type === 'clear') s.clear++;
+        if (e.type === 'songlist_open') s.n_songlist_opens = (s.n_songlist_opens || 0) + 1;
+      });
+      s.n_songlist_opens = s.n_songlist_opens || 0;
+      s.n_pianos_visited = new Set(s.visit_sequence).size;
+      return s;
     }
-    setBg(kind);
-    display.innerHTML = `<div class="playhead" style="margin-bottom:16px"><p><b>Make sure to try to perform the song all the way through at least once, as well as you can.</b></p><span class="clock" id="clock">${fmtTime(T)}</span></div>
+
+    /* ---- Part 2: play one song on one piano ----
+       No recording step and no early exit: after the first full listen the piano unlocks; the 60 s clock
+       starts with the first key press and the trial ends when it runs out. Every note played is logged
+       (played_notes, times relative to that first key press). */
+    class SongPlugin {
+      static info = {
+        name: 'piano-song', parameters: {
+          kind: { type: PT.STRING, default: 'base' },
+          stage: { type: PT.INT, default: 0 }, song_in_stage: { type: PT.INT, default: 0 }, song_number: { type: PT.INT, default: 1 },
+          piano_visit: { type: PT.INT, default: 0 }, block: { type: PT.INT, default: null },
+          duration_s: { type: PT.INT, default: 60 }
+        }
+      };
+      constructor(jsPsych) { this.jsPsych = jsPsych; }
+      trial(display, trial) {
+        const kind = trial.kind, id = PIANOS[kind].ident, L = makeLogger();
+        setBg(kind);
+        // step 1: pick any song (repeats allowed); same buttons, same order every round
+        display.innerHTML = `<div class="panel center"><h2>What song do you want to play?</h2>
+      <div class="songpick">${SONG_ORDER.map(k => `<button class="btn ghost" data-s="${k}">${esc(SONG_BANK[k].title)}</button>`).join('')}</div></div>`;
+        onSkip(() => ({
+          phase: 'song', piano: kind, identity: id.id, stage: trial.stage, song_in_stage: trial.song_in_stage, song_number: trial.song_number,
+          piano_visit: trial.piano_visit, block: trial.block, events: L.events
+        }));
+        display.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+          const sid = b.dataset.s, repeat = !!STATE.played[sid];
+          STATE.played[sid] = (STATE.played[sid] || 0) + 1;
+          L.log('song_pick', { song_id: sid, repeat });
+          this.play(display, trial, sid, repeat, L);
+        });
+      }
+      play(display, trial, sid, repeat, L) {
+        const kind = trial.kind, song = SONGS[sid], id = PIANOS[kind].ident, T = trial.duration_s;
+        const choice_ms = Math.round(performance.now() - L.t0);
+        const keymap = SONG_KEYMAP.slice();                           // this trial's song-piano mapping
+        let swap = null;
+        if (kind === 'song' && !keymap.includes(sid)) {               // hot-swap one key for this trial only
+          const k = Math.floor(Math.random() * 8); swap = { key: k, out: keymap[k], in: sid }; keymap[k] = sid;
+          L.log('song_key_swap', swap);
+        }
+        setBg(kind);
+        display.innerHTML = `<div class="playhead" style="margin-bottom:16px"><p><b>Make sure to try to perform the song all the way through at least once, as well as you can.</b></p><span class="clock" id="clock">${fmtTime(T)}</span></div>
       <div class="panel target"><button class="btn playbig" id="listen" aria-label="listen">▶</button>
         <div class="meta"><h2>${esc(SONG_BANK[sid].title)}</h2><div class="timerbar" id="lp"><div style="width:0%"></div></div></div></div>
       <div class="center"><div id="pw"></div>
         <div class="statusline" id="status">Listen to the target song to begin.</div></div>`;
-    const $ = s => display.querySelector(s);
-    let targetPlay = null, lpIv = null, listens = 0, timer = null, started = false, finished = false, T0 = 0, firstNoteMs = null, firstListenMs = null, unlockMs = null;
-    const played = [];                 // every performed note after the unlock (async: entered notes)
-    const goes = [];                   // async only: the sequence heard at each press of Go
-    // Idle hint: once the clock runs, 5 s without a click (counting from when any sound they started ends)
-    // shows a nudge to play the song again; the next click hides it.
-    const HINT = "If you've played the song the whole way through, try to play it again! How close can you get to the sample?";
-    let lastAct = performance.now(), hintOn = false, idleIv = null;
-    const onClick = () => { lastAct = performance.now(); if (hintOn) { hintOn = false; $('#status').textContent = ''; } };
-    document.addEventListener('pointerdown', onClick);
-    const stopIdle = () => { clearInterval(idleIv); document.removeEventListener('pointerdown', onClick); };
-    const startClock = n => {                // the 60 s clock starts with the first key press after the unlock
-      T0 = n.pressed_at ?? n.on; firstNoteMs = Math.round(performance.now() - L.t0); L.log('timer_start');
-      $('#status').textContent = '';
-      timer = timerLoop(display, T, '#clock', () => finish('timeout'));
-      idleIv = setInterval(() => {
-        if (targetPlay || P.instr.busy()) lastAct = performance.now();         // still listening to something
-        else if (!hintOn && performance.now() - lastAct >= 5000) { hintOn = true; $('#status').textContent = HINT; L.log('idle_hint'); }
-      }, 200);
-    };
+        const $ = s => display.querySelector(s);
+        let targetPlay = null, lpIv = null, listens = 0, timer = null, started = false, finished = false, T0 = 0, firstNoteMs = null, firstListenMs = null, unlockMs = null;
+        const played = [];                 // every performed note after the unlock (async: entered notes)
+        const goes = [];                   // async only: the sequence heard at each press of Go
+        // Idle hint: once the clock runs, 5 s without a click (counting from when any sound they started ends)
+        // shows a nudge to play the song again; the next click hides it.
+        const HINT = "If you've played the song the whole way through, try to play it again! How close can you get to the sample?";
+        let lastAct = performance.now(), hintOn = false, idleIv = null;
+        const onClick = () => { lastAct = performance.now(); if (hintOn) { hintOn = false; $('#status').textContent = ''; } };
+        document.addEventListener('pointerdown', onClick);
+        const stopIdle = () => { clearInterval(idleIv); document.removeEventListener('pointerdown', onClick); };
+        const startClock = n => {                // the 60 s clock starts with the first key press after the unlock
+          T0 = n.pressed_at ?? n.on; firstNoteMs = Math.round(performance.now() - L.t0); L.log('timer_start');
+          $('#status').textContent = '';
+          timer = timerLoop(display, T, '#clock', () => finish('timeout'));
+          idleIv = setInterval(() => {
+            if (targetPlay || P.instr.busy()) lastAct = performance.now();         // still listening to something
+            else if (!hintOn && performance.now() - lastAct >= 5000) { hintOn = true; $('#status').textContent = HINT; L.log('idle_hint'); }
+          }, 200);
+        };
 
-    const P = mountPiano($('#pw'), kind, L, {
-      songForKey: i => ({ id: keymap[i], song: SONGS[keymap[i]] }),
-      getTune: () => songMidi(song),
-      onPerform: n => {
-        if (!started || finished) return;
-        if (!timer) startClock(n);
-        played.push(n);
+        const P = mountPiano($('#pw'), kind, L, {
+          songForKey: i => ({ id: keymap[i], song: SONGS[keymap[i]] }),
+          getTune: () => songMidi(song),
+          onPerform: n => {
+            if (!started || finished) return;
+            if (!timer) startClock(n);
+            played.push(n);
+          },
+          onAct: type => {
+            if (type !== 'go' || kind !== 'async' || !P.instr.buf.length) return;
+            goes.push({
+              at_ms: Math.round(performance.now() - L.t0),
+              notes: P.instr.seqNotes(0).map(n => ({ key: n.key, midi: n.midi, on: +n.on.toFixed(4), off: +n.off.toFixed(4), beats: n.beats }))
+            });
+          },
+        });
+        P.ui.setEnabled(false);
+
+        const stopTarget = () => { if (targetPlay) { targetPlay.stop(AE.now); targetPlay = null; } clearInterval(lpIv); $('#lp').firstElementChild.style.width = '0%'; $('#listen').textContent = '▶'; };
+        const unlock = () => {                   // after the first full listen the piano turns on; the clock waits for the first key
+          started = true; unlockMs = Math.round(performance.now() - L.t0); P.ui.setEnabled(true); $('#listen').disabled = false;
+          $('#status').textContent = '';
+          L.log('unlock');
+        };
+        $('#listen').onclick = () => {
+          AE.init();
+          if (targetPlay) { L.log('listen_stop'); stopTarget(); return; }
+          listens++; L.log('listen', { n: listens });
+          if (firstListenMs === null) firstListenMs = Math.round(performance.now() - L.t0);
+          if (!started) { $('#listen').disabled = true; $('#status').textContent = ''; }   // first listen can't be stopped
+          const t0 = AE.now + 0.05, dur = songDur(song);
+          targetPlay = AE.playSeq(songToNotes(song, t0)); $('#listen').textContent = '■';
+          lpIv = setInterval(() => {
+            const f = (AE.now - t0) / dur; $('#lp').firstElementChild.style.width = Math.min(100, f * 100) + '%';
+            if (f >= 1) { stopTarget(); if (!started) unlock(); }
+          }, 50);
+        };
+
+        const notesOut = tEnd => played.filter(n => !n.cancelled && (n.pressed_at ?? n.on) <= tEnd).map(n => ({
+          key: n.key, midi: n.midi,
+          on: +((n.pressed_at ?? n.on) - T0).toFixed(4), off: n.off == null ? null : +(Math.min(n.off, tEnd) - T0).toFixed(4), ...(kind === 'async' ? { long: n.long } : {})
+        }));
+        const record = (why, tEnd) => ({
+          phase: 'song', piano: kind, identity: id.id, song_id: sid, song_title: SONG_BANK[sid].title,
+          repeat_pick: repeat, choice_ms, song_piano_keymap: kind === 'song' ? keymap : null, song_piano_swap: swap,
+          stage: trial.stage, song_in_stage: trial.song_in_stage, song_number: trial.song_number, piano_visit: trial.piano_visit, block: trial.block, ended_by: why,
+          first_listen_ms: firstListenMs, unlock_ms: unlockMs, clock_start_ms: firstNoteMs,   // ms from the start of the trial (song choice screen)
+          time_used_ms: timer ? Math.round(performance.now() - timer.t0) : 0,
+          n_listens: listens, n_idle_hints: L.events.filter(e => e.type === 'idle_hint').length, ...(nOut => ({ played_notes: nOut, n_notes_played: nOut.length }))(started ? notesOut(tEnd) : []),
+          ...(kind === 'async' ? { go_sequences: goes, n_go: goes.length } : {}), events: L.events
+        });
+
+        let out = null;
+        const finish = why => {
+          if (finished) return; finished = true; if (timer) timer.stop(); stopIdle();
+          const tEnd = AE.now; stopTarget(); P.destroy(); AE.killAll();
+          L.log('end', { why });
+          out = record(why, tEnd);
+          const done = () => this.jsPsych.finishTrial(out);
+          if (why === 'timeout') showOverlay("Time's up!", 1200, done); else done();
+        };
+        onSkip(() => { stopIdle(); if (out) return out; finished = true; if (timer) timer.stop(); const tEnd = AE.now; stopTarget(); P.destroy(); return record('skip', tEnd); });
+      }
+    }
+
+    /* ---- Survey: four screens (Ease, Control, Enjoyment, Own one), each with the reminder pianos ----
+       Scale positions are saved 0–1 from left to right:
+         ease_pos:    0 = much easier than a normal piano, 0.5 = a normal piano, 1 = much harder
+         control_pos: 0 = fully in control, 1 = not at all in control
+         enjoy_pos:   0 = enjoyed it a lot, 1 = didn't enjoy it at all
+       <q>_rank lists the pianos from left to right. Continue stays disabled until every question on the screen is answered. */
+    const SCALES = {
+      ease: {
+        id: 'ease', title: 'How <u>easy was it</u> to play the songs on each piano?',
+        labels: ['much easier than a normal piano', 'a normal piano', 'much harder than a normal piano'],
+        texts: [['why_easy', 'What made some pianos <b>easy</b> to play the songs on?'], ['why_hard', 'What made some pianos <b>hard</b>?']]
       },
-      onAct: type => {
-        if (type !== 'go' || kind !== 'async' || !P.instr.buf.length) return;
-        goes.push({ at_ms: Math.round(performance.now() - L.t0),
-          notes: P.instr.seqNotes(0).map(n => ({ key: n.key, midi: n.midi, on: +n.on.toFixed(4), off: +n.off.toFixed(4), beats: n.beats })) });
+      control: {
+        id: 'control', title: 'How much did you <u>feel in control</u> when you played each piano?',
+        labels: ['fully in control', '', 'not at all in control'],
+        texts: [['why_control', 'Why did you feel more in control with some pianos than with others?']]
       },
-    });
-    P.ui.setEnabled(false);
-
-    const stopTarget = () => { if (targetPlay) { targetPlay.stop(AE.now); targetPlay = null; } clearInterval(lpIv); $('#lp').firstElementChild.style.width = '0%'; $('#listen').textContent = '▶'; };
-    const unlock = () => {                   // after the first full listen the piano turns on; the clock waits for the first key
-      started = true; unlockMs = Math.round(performance.now() - L.t0); P.ui.setEnabled(true); $('#listen').disabled = false;
-      $('#status').textContent = '';
-      L.log('unlock');
+      enjoy: {
+        id: 'enjoy', title: 'How much did you <u>enjoy playing</u> each piano?',
+        labels: ['a lot', '', 'not at all'],
+        texts: [['why_enjoyable', 'What made playing a piano enjoyable?'], ['why_unenjoyable', 'What made playing a piano unenjoyable?']]
+      },
     };
-    $('#listen').onclick = () => {
-      AE.init();
-      if (targetPlay) { L.log('listen_stop'); stopTarget(); return; }
-      listens++; L.log('listen', { n: listens });
-      if (firstListenMs === null) firstListenMs = Math.round(performance.now() - L.t0);
-      if (!started) { $('#listen').disabled = true; $('#status').textContent = ''; }   // first listen can't be stopped
-      const t0 = AE.now + 0.05, dur = songDur(song);
-      targetPlay = AE.playSeq(songToNotes(song, t0)); $('#listen').textContent = '■';
-      lpIv = setInterval(() => {
-        const f = (AE.now - t0) / dur; $('#lp').firstElementChild.style.width = Math.min(100, f * 100) + '%';
-        if (f >= 1) { stopTarget(); if (!started) unlock(); }
-      }, 50);
-    };
+    function makeScale(root, scale, order, L, onChange = () => { }) {
+      // all pianos sit in one row above the line (they may overlap; the last one moved is on top)
+      const PAD = 75, HALF = 48, PIECE_H = 57;
+      const tray = root.querySelector('.tray'), field = root.querySelector('.field'), pos = {};
+      const x = v => `calc(${PAD}px + ${v} * (100% - ${2 * PAD}px))`;
+      let z = 1;
+      field.insertAdjacentHTML('beforeend', `<div class="tick" style="left:${x(0)}"></div><div class="tick" style="left:${x(0.5)}"></div><div class="tick" style="left:${x(1)}"></div>`);
+      root.querySelectorAll('.labels span').forEach((sp, i) => sp.style.left = x(i / 2));
+      const valueAt = cx => { const fr = field.getBoundingClientRect(); return Math.min(1, Math.max(0, (cx - fr.left - PAD) / (fr.width - 2 * PAD))); };
+      const overField = (cx, cy) => { const fr = field.getBoundingClientRect(); return cx > fr.left - 40 && cx < fr.right + 40 && cy > fr.top && cy < fr.bottom + 30; };   // piano's centre must be below the tray
+      order.forEach(k => {
+        const piece = el(`<div class="piece" data-k="${k}">${miniPiano(k)}</div>`); tray.appendChild(piece);
+        const pin = el(`<div class="pin" style="background:${PIANOS[k].ident.text};top:${PIECE_H}px" hidden></div>`); field.appendChild(pin);
+        const setPin = v => { pin.hidden = false; pin.style.left = `calc(${x(v)} - 1px)`; pin.style.zIndex = z; };
+        const place = v => {
+          pos[k] = +v.toFixed(3); field.appendChild(piece);
+          piece.style.cssText = `position:absolute;top:0;left:calc(${x(v)} - ${HALF}px);z-index:${z}`;
+          setPin(v);
+        };
+        const unplace = () => {
+          delete pos[k]; piece.style.cssText = ''; pin.hidden = true;
+          const after = [...tray.children].find(c => order.indexOf(c.dataset.k) > order.indexOf(k));   // keep tray order stable
+          tray.insertBefore(piece, after || null);
+        };
+        piece.addEventListener('pointerdown', e => {
+          e.preventDefault(); try { piece.setPointerCapture(e.pointerId); } catch (_) { }
+          const r = piece.getBoundingClientRect(), gx = e.clientX - r.left, gy = e.clientY - r.top;
+          z++; piece.classList.add('dragging');
+          piece.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px`;
+          const centre = ev => [ev.clientX - gx + r.width / 2, ev.clientY - gy + r.height / 2];
+          const move = ev => {
+            piece.style.left = (ev.clientX - gx) + 'px'; piece.style.top = (ev.clientY - gy) + 'px';
+            const [cx, cy] = centre(ev);                       // the coloured line follows the piano while dragging
+            if (overField(cx, cy)) setPin(valueAt(cx)); else if (!(k in pos)) pin.hidden = true;
+          };
+          const up = ev => {
+            piece.removeEventListener('pointermove', move); piece.removeEventListener('pointerup', up); piece.removeEventListener('pointercancel', up);
+            piece.classList.remove('dragging');
+            const [cx, cy] = centre(ev);
+            if (overField(cx, cy)) { place(valueAt(cx)); L.log('scale_place', { q: scale.id, piano: k, pos: pos[k] }); }
+            else { unplace(); L.log('scale_remove', { q: scale.id, piano: k }); }
+            onChange();
+          };
+          piece.addEventListener('pointermove', move); piece.addEventListener('pointerup', up); piece.addEventListener('pointercancel', up);
+        });
+      });
+      return { pos, complete: () => Object.keys(pos).length === order.length };
+    }
 
-    const notesOut = tEnd => played.filter(n => !n.cancelled && (n.pressed_at ?? n.on) <= tEnd).map(n => ({ key: n.key, midi: n.midi,
-      on: +((n.pressed_at ?? n.on) - T0).toFixed(4), off: n.off == null ? null : +(Math.min(n.off, tEnd) - T0).toFixed(4), ...(kind === 'async' ? { long: n.long } : {}) }));
-    const record = (why, tEnd) => ({ phase: 'song', piano: kind, identity: id.id, song_id: sid, song_title: SONG_BANK[sid].title,
-      repeat_pick: repeat, choice_ms, song_piano_keymap: kind === 'song' ? keymap : null, song_piano_swap: swap,
-      stage: trial.stage, song_in_stage: trial.song_in_stage, song_number: trial.song_number, piano_visit: trial.piano_visit, block: trial.block, ended_by: why,
-      first_listen_ms: firstListenMs, unlock_ms: unlockMs, clock_start_ms: firstNoteMs,   // ms from the start of the trial (song choice screen)
-      time_used_ms: timer ? Math.round(performance.now() - timer.t0) : 0,
-      n_listens: listens, n_idle_hints: L.events.filter(e => e.type === 'idle_hint').length, ...(nOut => ({ played_notes: nOut, n_notes_played: nOut.length }))(started ? notesOut(tEnd) : []),
-      ...(kind === 'async' ? { go_sequences: goes, n_go: goes.length } : {}), events: L.events });
-
-    let out = null;
-    const finish = why => {
-      if (finished) return; finished = true; if (timer) timer.stop(); stopIdle();
-      const tEnd = AE.now; stopTarget(); P.destroy(); AE.killAll();
-      L.log('end', { why });
-      out = record(why, tEnd);
-      const done = () => this.jsPsych.finishTrial(out);
-      if (why === 'timeout') showOverlay("Time's up!", 1200, done); else done();
-    };
-    onSkip(() => { stopIdle(); if (out) return out; finished = true; if (timer) timer.stop(); const tEnd = AE.now; stopTarget(); P.destroy(); return record('skip', tEnd); });
-  }
-}
-
-/* ---- Survey: four screens (Ease, Control, Enjoyment, Own one), each with the reminder pianos ----
-   Scale positions are saved 0–1 from left to right:
-     ease_pos:    0 = much easier than a normal piano, 0.5 = a normal piano, 1 = much harder
-     control_pos: 0 = fully in control, 1 = not at all in control
-     enjoy_pos:   0 = enjoyed it a lot, 1 = didn't enjoy it at all
-   <q>_rank lists the pianos from left to right. Continue stays disabled until every question on the screen is answered. */
-const SCALES = {
-  ease: { id: 'ease', title: 'How <u>easy was it</u> to play the songs on each piano?',
-    labels: ['much easier than a normal piano', 'a normal piano', 'much harder than a normal piano'],
-    texts: [['why_easy', 'What made some pianos <b>easy</b> to play the songs on?'], ['why_hard', 'What made some pianos <b>hard</b>?']] },
-  control: { id: 'control', title: 'How much did you <u>feel in control</u> when you played each piano?',
-    labels: ['fully in control', '', 'not at all in control'],
-    texts: [['why_control', 'Why did you feel more in control with some pianos than with others?']] },
-  enjoy: { id: 'enjoy', title: 'How much did you <u>enjoy playing</u> each piano?',
-    labels: ['a lot', '', 'not at all'],
-    texts: [['why_enjoyable', 'What made playing a piano enjoyable?'], ['why_unenjoyable', 'What made playing a piano unenjoyable?']] },
-};
-function makeScale(root, scale, order, L, onChange = () => {}) {
-  // all pianos sit in one row above the line (they may overlap; the last one moved is on top)
-  const PAD = 75, HALF = 48, PIECE_H = 57;
-  const tray = root.querySelector('.tray'), field = root.querySelector('.field'), pos = {};
-  const x = v => `calc(${PAD}px + ${v} * (100% - ${2 * PAD}px))`;
-  let z = 1;
-  field.insertAdjacentHTML('beforeend', `<div class="tick" style="left:${x(0)}"></div><div class="tick" style="left:${x(0.5)}"></div><div class="tick" style="left:${x(1)}"></div>`);
-  root.querySelectorAll('.labels span').forEach((sp, i) => sp.style.left = x(i / 2));
-  const valueAt = cx => { const fr = field.getBoundingClientRect(); return Math.min(1, Math.max(0, (cx - fr.left - PAD) / (fr.width - 2 * PAD))); };
-  const overField = (cx, cy) => { const fr = field.getBoundingClientRect(); return cx > fr.left - 40 && cx < fr.right + 40 && cy > fr.top && cy < fr.bottom + 30; };   // piano's centre must be below the tray
-  order.forEach(k => {
-    const piece = el(`<div class="piece" data-k="${k}">${miniPiano(k)}</div>`); tray.appendChild(piece);
-    const pin = el(`<div class="pin" style="background:${PIANOS[k].ident.text};top:${PIECE_H}px" hidden></div>`); field.appendChild(pin);
-    const setPin = v => { pin.hidden = false; pin.style.left = `calc(${x(v)} - 1px)`; pin.style.zIndex = z; };
-    const place = v => {
-      pos[k] = +v.toFixed(3); field.appendChild(piece);
-      piece.style.cssText = `position:absolute;top:0;left:calc(${x(v)} - ${HALF}px);z-index:${z}`;
-      setPin(v);
-    };
-    const unplace = () => {
-      delete pos[k]; piece.style.cssText = ''; pin.hidden = true;
-      const after = [...tray.children].find(c => order.indexOf(c.dataset.k) > order.indexOf(k));   // keep tray order stable
-      tray.insertBefore(piece, after || null);
-    };
-    piece.addEventListener('pointerdown', e => {
-      e.preventDefault(); try { piece.setPointerCapture(e.pointerId); } catch (_) {}
-      const r = piece.getBoundingClientRect(), gx = e.clientX - r.left, gy = e.clientY - r.top;
-      z++; piece.classList.add('dragging');
-      piece.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px`;
-      const centre = ev => [ev.clientX - gx + r.width / 2, ev.clientY - gy + r.height / 2];
-      const move = ev => {
-        piece.style.left = (ev.clientX - gx) + 'px'; piece.style.top = (ev.clientY - gy) + 'px';
-        const [cx, cy] = centre(ev);                       // the coloured line follows the piano while dragging
-        if (overField(cx, cy)) setPin(valueAt(cx)); else if (!(k in pos)) pin.hidden = true;
-      };
-      const up = ev => {
-        piece.removeEventListener('pointermove', move); piece.removeEventListener('pointerup', up); piece.removeEventListener('pointercancel', up);
-        piece.classList.remove('dragging');
-        const [cx, cy] = centre(ev);
-        if (overField(cx, cy)) { place(valueAt(cx)); L.log('scale_place', { q: scale.id, piano: k, pos: pos[k] }); }
-        else { unplace(); L.log('scale_remove', { q: scale.id, piano: k }); }
-        onChange();
-      };
-      piece.addEventListener('pointermove', move); piece.addEventListener('pointerup', up); piece.addEventListener('pointercancel', up);
-    });
-  });
-  return { pos, complete: () => Object.keys(pos).length === order.length };
-}
-
-class SurveyQPlugin {
-  static info = { name: 'survey-question', parameters: { q: { type: PT.STRING, default: 'ease' } } };
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display, trial) {
-    const L = makeLogger(), q = trial.q, order = shuffle(KINDS), init = shuffle(KINDS);
-    const ta = ([id, label]) => `<div class="q">${label}</div><textarea rows="2" id="${id}"></textarea>`;
-    let body = '', texts = [];
-    if (SCALES[q]) {
-      const sc = SCALES[q]; texts = sc.texts;
-      body = `<p class="qtitle">${sc.title}</p><p class="qhint">Drag each piano onto the line.</p>
+    class SurveyQPlugin {
+      static info = { name: 'survey-question', parameters: { q: { type: PT.STRING, default: 'ease' } } };
+      constructor(jsPsych) { this.jsPsych = jsPsych; }
+      trial(display, trial) {
+        const L = makeLogger(), q = trial.q, order = shuffle(KINDS), init = shuffle(KINDS);
+        const ta = ([id, label]) => `<div class="q">${label}</div><textarea rows="2" id="${id}"></textarea>`;
+        let body = '', texts = [];
+        if (SCALES[q]) {
+          const sc = SCALES[q]; texts = sc.texts;
+          body = `<p class="qtitle">${sc.title}</p><p class="qhint">Drag each piano onto the line.</p>
         <div class="scale" data-scale="${sc.id}"><div class="tray"></div><div class="field"><div class="axis"></div></div>
         <div class="labels">${sc.labels.map(t => `<span>${t}</span>`).join('')}</div></div>${texts.map(ta).join('')}`;
-    } else {
-      body = `<p class="qtitle">If you could own <u>only one</u> of these pianos, which would you want in your house?</p>
+        } else {
+          body = `<p class="qtitle">If you could own <u>only one</u> of these pianos, which would you want in your house?</p>
         <div class="rankrow" id="own">${order.map(k => `<div class="opt" data-k="${k}">${miniPiano(k)}</div>`).join('')}</div>`;
-    }
-    display.innerHTML = `<div class="panel"><h2>Compare the pianos</h2>
-      <div class="remindbox"><p class="muted" style="margin:0 0 8px">Need a reminder? Click a piano to try it.</p>
-        <div class="chooser" id="remind" style="justify-content:flex-start;margin:0">${order.map(k => `<div class="opt" data-k="${k}">${miniPiano(k)}</div>`).join('')}</div>
+        }
+        display.innerHTML = `<div class="panel"><h2>Compare the pianos</h2>
+      <div class="playarea remind"><div class="switchbox"><div class="switchlabel">Need a reminder? Click a piano to try it.</div>
+        <div class="chooser" id="remind" style="margin:0">${ROOM_ORDER.map(k => `<div class="opt" data-k="${k}">${miniPiano(k)}</div>`).join('')}</div></div>
         <div class="center" id="pw"></div></div>
       <div class="sq">${body}</div>
       <div class="row" style="margin-top:32px"><button class="btn" id="go" disabled>Continue</button></div></div>`;
 
-    // reminder pianos
-    let P = null, active = null;
-    const ropts = [...display.querySelectorAll('#remind .opt')];
-    ropts.forEach(o => o.onclick = () => {
-      const k = o.dataset.k; if (P) P.destroy(); P = null;
-      if (k === active) { active = null; ropts.forEach(x => x.classList.remove('sel')); return; }
-      active = k; ropts.forEach(x => x.classList.toggle('sel', x === o));
-      L.log('reminder_open', { piano: k }); P = mountPiano(display.querySelector('#pw'), k, L, { compact: true });
-    });
+        // reminder pianos
+        let P = null, active = null;
+        const ropts = [...display.querySelectorAll('#remind .opt')];
+        ropts.forEach(o => o.onclick = () => {
+          const k = o.dataset.k; if (P) P.destroy(); P = null;
+          if (k === active) { active = null; ropts.forEach(x => x.classList.remove('sel')); return; }
+          active = k; ropts.forEach(x => x.classList.toggle('sel', x === o));
+          L.log('reminder_open', { piano: k }); P = mountPiano(display.querySelector('#pw'), k, L, { compact: true });
+        });
 
-    const txt = id => display.querySelector('#' + id).value.trim();
-    let own = null;
-    // Continue unlocks only when every question on the screen is answered (all pianos on the line, every box non-empty)
-    const complete = () => (!scale || scale.complete()) && (q !== 'own' || own) && texts.every(([id]) => txt(id));
-    const check = () => { display.querySelector('#go').disabled = !complete(); };
-    const scale = SCALES[q] ? makeScale(display.querySelector('.scale'), SCALES[q], init, L, check) : null;
-    if (q === 'own') {
-      const opts = [...display.querySelectorAll('#own .opt')];
-      opts.forEach(o => o.onclick = () => { own = o.dataset.k; opts.forEach(x => x.classList.toggle('sel', x === o)); L.log('pick', { q: 'own_one', piano: own }); check(); });
+        const txt = id => display.querySelector('#' + id).value.trim();
+        let own = null;
+        // Continue unlocks only when every question on the screen is answered (all pianos on the line, every box non-empty)
+        const complete = () => (!scale || scale.complete()) && (q !== 'own' || own) && texts.every(([id]) => txt(id));
+        const check = () => { display.querySelector('#go').disabled = !complete(); };
+        const scale = SCALES[q] ? makeScale(display.querySelector('.scale'), SCALES[q], init, L, check) : null;
+        if (q === 'own') {
+          const opts = [...display.querySelectorAll('#own .opt')];
+          opts.forEach(o => o.onclick = () => { own = o.dataset.k; opts.forEach(x => x.classList.toggle('sel', x === o)); L.log('pick', { q: 'own_one', piano: own }); check(); });
+        }
+        texts.forEach(([id]) => display.querySelector('#' + id).addEventListener('input', check));
+        const result = () => {
+          const r = { phase: 'survey_' + q, display_order: order, rt: Math.round(performance.now() - L.t0), events: L.events };
+          texts.forEach(([id]) => r[id] = txt(id));
+          if (scale) { r[q + '_pos'] = { ...scale.pos }; r[q + '_rank'] = Object.keys(scale.pos).sort((a, b) => scale.pos[a] - scale.pos[b]); r[q + '_initial_order'] = init; }
+          if (q === 'own') r.own_one = own;
+          return r;
+        };
+        onSkip(() => { if (P) P.destroy(); return result(); });
+        display.querySelector('#go').onclick = () => {
+          if (!complete()) return;
+          if (P) P.destroy();
+          this.jsPsych.finishTrial(result());
+        };
+      }
     }
-    texts.forEach(([id]) => display.querySelector('#' + id).addEventListener('input', check));
-    const result = () => {
-      const r = { phase: 'survey_' + q, display_order: order, rt: Math.round(performance.now() - L.t0), events: L.events };
-      texts.forEach(([id]) => r[id] = txt(id));
-      if (scale) { r[q + '_pos'] = { ...scale.pos }; r[q + '_rank'] = Object.keys(scale.pos).sort((a, b) => scale.pos[a] - scale.pos[b]); r[q + '_initial_order'] = init; }
-      if (q === 'own') r.own_one = own;
-      return r;
-    };
-    onSkip(() => { if (P) P.destroy(); return result(); });
-    display.querySelector('#go').onclick = () => {
-      if (!complete()) return;
-      if (P) P.destroy();
-      this.jsPsych.finishTrial(result());
-    };
-  }
-}
 
-/* ---- Confetti: 5 s celebration before the survey ---- */
-class ConfettiPlugin {
-  static info = { name: 'confetti', parameters: { duration_s: { type: PT.FLOAT, default: 5 } } };
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display, trial) {
-    display.innerHTML = `<canvas id="confetti"></canvas><h1 class="confettimsg">Great job!</h1>`;
-    const cv = display.querySelector('#confetti'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
-    const W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
-    const cols = IDENTITIES.map(i => i.color).concat(['#111']);
-    const bits = Array.from({ length: 180 }, () => ({ x: Math.random() * W, y: -Math.random() * H, vx: (Math.random() - .5) * 60, vy: 90 + Math.random() * 160,
-      w: 6 + Math.random() * 6, h: 10 + Math.random() * 8, a: Math.random() * 6.28, va: (Math.random() - .5) * 8, c: cols[Math.floor(Math.random() * cols.length)] }));
-    let last = performance.now(), raf = 0;
-    const draw = now => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      ctx.clearRect(0, 0, W, H);
-      bits.forEach(b => {
-        b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
-        if (b.y > H + 20) { b.y = -20; b.x = Math.random() * W; }
-        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.fillStyle = b.c; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.a))); ctx.restore();
-      });
+    /* ---- Confetti (behind the "Great job!" screen): falls for ~5 s, then the last pieces fall away ---- */
+    function startConfetti(display, seconds = 5) {
+      const cv = document.createElement('canvas'); cv.id = 'confetti'; display.prepend(cv);
+      const ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
+      const W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+      const cols = IDENTITIES.map(i => i.color).concat(['#111']), t0 = performance.now();
+      const bits = Array.from({ length: 180 }, () => ({
+        x: Math.random() * W, y: -Math.random() * H, vx: (Math.random() - .5) * 60, vy: 130 + Math.random() * 160,
+        w: 6 + Math.random() * 6, h: 10 + Math.random() * 8, a: Math.random() * 6.28, va: (Math.random() - .5) * 8, c: cols[Math.floor(Math.random() * cols.length)]
+      }));
+      let last = t0, raf = 0;
+      const draw = now => {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const recycle = now - t0 < seconds * 1000;
+        ctx.clearRect(0, 0, W, H);
+        let alive = 0;
+        bits.forEach(b => {
+          b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
+          if (b.y > H + 20 && recycle) { b.y = -20; b.x = Math.random() * W; }
+          if (!recycle && b.y < -12) b.y = H + 40;                 // after the burst, pieces not yet on screen never appear
+          if (b.y <= H + 20) alive++;
+          ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.fillStyle = b.c; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.a))); ctx.restore();
+        });
+        raf = alive ? requestAnimationFrame(draw) : 0;
+      };
       raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-    const t = setTimeout(() => { cancelAnimationFrame(raf); this.jsPsych.finishTrial({ phase: 'confetti' }); }, trial.duration_s * 1000);
-    onSkip(() => { clearTimeout(t); cancelAnimationFrame(raf); return { phase: 'confetti' }; });
-  }
-}
+      return () => { cancelAnimationFrame(raf); cv.remove(); };
+    }
 
-/* ---- Background questions ---- */
-/* ---- About you: yes/no questions with a free-text follow-up on "Yes", then how well they could hear + comments ----
-   q = 'training' | 'keyboard' | 'final'. Continue unlocks once the screen is answered (a "Yes" needs its text box filled). */
-const BG_QUESTIONS = {
-  training: { title: 'Have you ever received any formal musical training, such as music lessons or classes?',
-    followup: 'Can you tell us more about that training? (E.g., Did you take one-on-one lessons or was it part of a program at school?) What instrument(s) did you learn to play, if any? How much time and effort did you invest in formal musical training, overall?' },
-  keyboard: { title: 'Before today, have you ever played a piano or similar keyboard-based musical instrument, specifically?',
-    followup: 'Can you tell us more about those experiences playing the piano (or similar other keyboard-based instrument)? How long ago was it that you last played the piano? How often do you play now?' },
-};
-class BackgroundPlugin {
-  static info = { name: 'background', parameters: { q: { type: PT.STRING, default: 'training' } } };
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display, trial) {
-    const t0 = performance.now(), q = trial.q, final = q === 'final';
-    const choices = (id, opts) => `<div class="ynrow" data-q="${id}">${opts.map(([v, label]) => `<button class="btn ghost" data-v="${v}">${label}</button>`).join('')}</div>`;
-    const yn = id => choices(id, [['yes', 'Yes'], ['no', 'No']]);
-    const body = final
-      ? `<p class="qtitle">How often were you able to hear the audio from the study?</p>${choices('hearing', [['all', 'All the time'], ['most', 'Most of the time'], ['some', 'Some of the time'], ['rarely', 'Rarely']])}
+    /* ---- Background questions ---- */
+    /* ---- Background questions: yes/no questions with a free-text follow-up on "Yes", then how well they could hear + comments ----
+       q = 'training' | 'keyboard' | 'final'. Continue unlocks once the screen is answered (a "Yes" needs its text box filled). */
+    const BG_QUESTIONS = {
+      training: {
+        title: 'Have you ever received any formal musical training, such as music lessons or classes?',
+        followup: 'Can you tell us more about that training? (did you take 1-on-1 lessons or was it a program at school?) What instrument(s) did you learn to play, if any?'
+      },
+      keyboard: {
+        title: 'Before today, have you ever played a piano or similar keyboard-based musical instrument, specifically?',
+        followup: 'Can you tell us more about those experiences playing the piano (or similar other instrument)? How long ago was it? How often do you play now?'
+      },
+    };
+    class BackgroundPlugin {
+      static info = { name: 'background', parameters: { q: { type: PT.STRING, default: 'training' } } };
+      constructor(jsPsych) { this.jsPsych = jsPsych; }
+      trial(display, trial) {
+        const t0 = performance.now(), q = trial.q, final = q === 'final';
+        const choices = (id, opts) => `<div class="ynrow" data-q="${id}">${opts.map(([v, label]) => `<button class="btn ghost" data-v="${v}">${label}</button>`).join('')}</div>`;
+        const yn = id => choices(id, [['yes', 'Yes'], ['no', 'No']]);
+        const body = final
+          ? `<p class="qtitle">How often were you able to hear the audio from the study?</p>${choices('hearing', [['all', 'All the time'], ['most', 'Most of the time'], ['some', 'Some of the time'], ['rarely', 'Rarely']])}
          <div class="followup"><p class="qtitle">Anything confusing, broken, or interesting? (optional)</p><textarea rows="3" id="comments"></textarea></div>`
-      : `<p class="qtitle">${BG_QUESTIONS[q].title}</p>${yn(q)}
+          : `<p class="qtitle">${BG_QUESTIONS[q].title}</p>${yn(q)}
          <div class="followup" id="more" hidden><p class="qtitle">${BG_QUESTIONS[q].followup}</p><textarea rows="4" id="details"></textarea></div>`;
-    display.innerHTML = `<div class="panel"><h2>About you</h2><div class="sq" style="margin-top:28px">${body}</div>
+        display.innerHTML = `<div class="panel"><div class="sq" style="margin-top:4px">${body}</div>
       <div class="row" style="margin-top:32px"><button class="btn" id="go" disabled>${final ? 'Finish' : 'Continue'}</button></div></div>`;
-    let ans = null;
-    const details = () => { const t = display.querySelector('#details'); return t ? t.value.trim() : ''; };
-    const complete = () => ans !== null && (final || ans === 'no' || details());
-    const check = () => { display.querySelector('#go').disabled = !complete(); };
-    display.querySelectorAll('.ynrow .btn').forEach(b => b.onclick = () => {
-      ans = b.dataset.v; display.querySelectorAll('.ynrow .btn').forEach(x => x.classList.toggle('sel', x === b));
-      if (!final) display.querySelector('#more').hidden = ans !== 'yes';
-      check();
+        let ans = null;
+        const details = () => { const t = display.querySelector('#details'); return t ? t.value.trim() : ''; };
+        const complete = () => ans !== null && (final || ans === 'no' || details());
+        const check = () => { display.querySelector('#go').disabled = !complete(); };
+        display.querySelectorAll('.ynrow .btn').forEach(b => b.onclick = () => {
+          ans = b.dataset.v; display.querySelectorAll('.ynrow .btn').forEach(x => x.classList.toggle('sel', x === b));
+          if (!final) display.querySelector('#more').hidden = ans !== 'yes';
+          check();
+        });
+        if (!final) display.querySelector('#details').addEventListener('input', check);
+        const result = () => final
+          ? { phase: 'background_final', hearing: ans, comments: display.querySelector('#comments').value.trim() }
+          : { phase: 'background_' + q, [q]: ans, [q + '_details']: ans === 'yes' ? details() : '' };
+        onSkip(result);
+        display.querySelector('#go').onclick = () => {
+          if (!complete()) return;
+          this.jsPsych.finishTrial({ ...result(), rt: Math.round(performance.now() - t0) });
+        };
+      }
+    }
+
+    /* =====================================================================
+       TIMELINE
+       ===================================================================== */
+    // Leaving the page: every trial row gets the tab/window switches that happened during it
+    //   away_events: [{t (ms from trial start), type: 'tab_hidden' | 'tab_visible' | 'window_blur' | 'window_focus'}]
+    //   n_tab_hidden, tab_hidden_ms (total time the tab was hidden), n_window_blur
+    const AWAY = { t0: performance.now(), events: [], hiddenAtStart: false };
+    const awayLog = type => AWAY.events.push({ t: Math.round(performance.now() - AWAY.t0), type });
+    document.addEventListener('visibilitychange', () => {
+      awayLog(document.hidden ? 'tab_hidden' : 'tab_visible');
     });
-    if (!final) display.querySelector('#details').addEventListener('input', check);
-    const result = () => final
-      ? { phase: 'background_final', hearing: ans, comments: display.querySelector('#comments').value.trim() }
-      : { phase: 'background_' + q, [q]: ans, [q + '_details']: ans === 'yes' ? details() : '' };
-    onSkip(result);
-    display.querySelector('#go').onclick = () => {
-      if (!complete()) return;
-      this.jsPsych.finishTrial({ ...result(), rt: Math.round(performance.now() - t0) });
-    };
-  }
-}
+    window.addEventListener('blur', () => awayLog('window_blur'));
+    window.addEventListener('focus', () => awayLog('window_focus'));
+    function awaySummary() {
+      const now = performance.now(), ev = AWAY.events;
+      let hiddenMs = 0, since = AWAY.hiddenAtStart ? AWAY.t0 : null;
+      ev.forEach(e => {
+        if (e.type === 'tab_hidden') since = AWAY.t0 + e.t;
+        if (e.type === 'tab_visible' && since !== null) { hiddenMs += AWAY.t0 + e.t - since; since = null; }
+      });
+      if (since !== null) hiddenMs += now - since;
+      return {
+        away_events: ev, n_tab_hidden: ev.filter(e => e.type === 'tab_hidden').length, tab_hidden_ms: Math.round(hiddenMs),
+        n_window_blur: ev.filter(e => e.type === 'window_blur').length
+      };
+    }
 
-/* =====================================================================
-   TIMELINE
-   ===================================================================== */
-// Leaving the page: every trial row gets the tab/window switches that happened during it
-//   away_events: [{t (ms from trial start), type: 'tab_hidden' | 'tab_visible' | 'window_blur' | 'window_focus'}]
-//   n_tab_hidden, tab_hidden_ms (total time the tab was hidden), n_window_blur
-const AWAY = { t0: performance.now(), events: [], hiddenAtStart: false };
-const awayLog = type => AWAY.events.push({ t: Math.round(performance.now() - AWAY.t0), type });
-document.addEventListener('visibilitychange', () => {
-  awayLog(document.hidden ? 'tab_hidden' : 'tab_visible');
-});
-window.addEventListener('blur', () => awayLog('window_blur'));
-window.addEventListener('focus', () => awayLog('window_focus'));
-function awaySummary() {
-  const now = performance.now(), ev = AWAY.events;
-  let hiddenMs = 0, since = AWAY.hiddenAtStart ? AWAY.t0 : null;
-  ev.forEach(e => {
-    if (e.type === 'tab_hidden') since = AWAY.t0 + e.t;
-    if (e.type === 'tab_visible' && since !== null) { hiddenMs += AWAY.t0 + e.t - since; since = null; }
-  });
-  if (since !== null) hiddenMs += now - since;
-  return { away_events: ev, n_tab_hidden: ev.filter(e => e.type === 'tab_hidden').length, tab_hidden_ms: Math.round(hiddenMs),
-           n_window_blur: ev.filter(e => e.type === 'window_blur').length };
-}
+    const jsPsych = initJsPsych({
+      on_trial_start: trial => {
+        SKIP.fn = null; SKIP.overlay = null; setBg(null); setProgress(trial.seg);
+        AWAY.t0 = performance.now(); AWAY.events = []; AWAY.hiddenAtStart = document.hidden;
+      },
+      on_trial_finish: data => { AE.killAll(); Object.assign(data, awaySummary()); },   // no sound carries over; log leaving the page
+      on_finish: () => {
+        // TODO(deploy): send data to your server / DataPipe here, e.g.
+        // fetch('https://pipe.jspsych.org/api/data/', {method:'POST', headers:{'Content-Type':'application/json'},
+        //   body: JSON.stringify({experimentID:'XXXX', filename:`${PARTICIPANT}.json`, data: jsPsych.data.get().json()})});
+        showEnd();
+      },
+    });
+    jsPsych.data.addProperties({
+      participant_id: PARTICIPANT, debug: DEBUG, start: START,
+      identity_map: JSON.stringify(Object.fromEntries(KINDS.map(k => [k, PIANOS[k].ident.id]))),
+      room_order: ROOM_ORDER.join(','), tour_order: TOUR_ORDER.join(','), showtime_order: SHOWTIME_ORDER, showtime_sequence: SHOWTIME_SEQ.join(','),
+      config: JSON.stringify(CONFIG), user_agent: navigator.userAgent,
+    });
 
-const jsPsych = initJsPsych({
-  on_trial_start: trial => { SKIP.fn = null; SKIP.overlay = null; setBg(null); setProgress(trial.seg);
-    AWAY.t0 = performance.now(); AWAY.events = []; AWAY.hiddenAtStart = document.hidden; },
-  on_trial_finish: data => { AE.killAll(); Object.assign(data, awaySummary()); },   // no sound carries over; log leaving the page
-  on_finish: () => {
-    // TODO(deploy): send data to your server / DataPipe here, e.g.
-    // fetch('https://pipe.jspsych.org/api/data/', {method:'POST', headers:{'Content-Type':'application/json'},
-    //   body: JSON.stringify({experimentID:'XXXX', filename:`${PARTICIPANT}.json`, data: jsPsych.data.get().json()})});
-    showEnd();
-  },
-});
-jsPsych.data.addProperties({
-  participant_id: PARTICIPANT, debug: DEBUG, start: START,
-  identity_map: JSON.stringify(Object.fromEntries(KINDS.map(k => [k, PIANOS[k].ident.id]))),
-  room_order: ROOM_ORDER.join(','), tour_order: TOUR_ORDER.join(','), showtime_order: SHOWTIME_ORDER, showtime_sequence: SHOWTIME_SEQ.join(','),
-  config: JSON.stringify(CONFIG), user_agent: navigator.userAgent,
-});
+    if (DEBUG) {
+      document.addEventListener('keydown', e => {
+        if (e.code !== 'Space' || e.repeat || (e.target.matches && e.target.matches('textarea,input,select'))) return;
+        e.preventDefault();
+        if (SKIP.overlay) SKIP.overlay();
+        const extra = SKIP.fn ? SKIP.fn() || {} : {};
+        SKIP.fn = SKIP.overlay = null;
+        AE.init(); AE.killAll();
+        jsPsych.finishTrial({ ...extra, skipped: true });
+      }, true);
+      // Space on a focused button would also "click" it on keyup; block that too
+      document.addEventListener('keyup', e => { if (e.code === 'Space' && !(e.target.matches && e.target.matches('textarea,input,select'))) e.preventDefault(); }, true);
+    }
 
-if (DEBUG) {
-  document.addEventListener('keydown', e => {
-    if (e.code !== 'Space' || e.repeat || (e.target.matches && e.target.matches('textarea,input,select'))) return;
-    e.preventDefault();
-    if (SKIP.overlay) SKIP.overlay();
-    const extra = SKIP.fn ? SKIP.fn() || {} : {};
-    SKIP.fn = SKIP.overlay = null;
-    AE.init(); AE.killAll();
-    jsPsych.finishTrial({ ...extra, skipped: true });
-  }, true);
-  // Space on a focused button would also "click" it on keyup; block that too
-  document.addEventListener('keyup', e => { if (e.code === 'Space' && !(e.target.matches && e.target.matches('textarea,input,select'))) e.preventDefault(); }, true);
-}
+    const screen = (html, extra = {}) => ({ type: ScreenPlugin, html, ...extra });
+    const timeline = [];
 
-const screen = (html, extra = {}) => ({ type: ScreenPlugin, html, ...extra });
-const timeline = [];
-
-// welcome cartoon: two look-alike keyboards (labelled A and B, not with the study's emblems), two different reactions
-const WELCOME_ART = `<svg class="welcome-art" viewBox="0 -48 520 254" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two people playing two keyboards, A and B: one smiles with music notes, the other looks puzzled.">
+    // welcome cartoon: two look-alike keyboards (labelled A and B, not with the study's emblems), two different reactions
+    const WELCOME_ART = `<svg class="welcome-art" viewBox="0 -48 520 254" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two people playing two keyboards, A and B: one smiles with music notes, the other looks puzzled.">
   <defs>
     <g id="wa-kb">
       <rect x="-78" y="0" width="156" height="74" rx="10" fill="#f5f5f8" stroke="#1c1d26" stroke-width="3"/>
@@ -1264,81 +2111,83 @@ const WELCOME_ART = `<svg class="welcome-art" viewBox="0 -48 520 254" xmlns="htt
     <text x="0" y="196" text-anchor="middle" font-family="Rubik, system-ui, sans-serif" font-size="14" font-weight="700" fill="#1c1d26">B</text>
   </g>
 </svg>`;
-timeline.push(screen(`<h1>Welcome!</h1><p>Today you're going to play a music game.</p>${WELCOME_ART}<p>We want to know <b>how different instruments feel to play.</b></p>`, { button: 'Start', phase: 'welcome' }));
-timeline.push({ type: SoundCheckPlugin });
-timeline.push({ type: SneakPeekPlugin });          // "here are the songs you could get to play"
+    timeline.push(screen(`<h1>Welcome!</h1><p>Today you're going to play a music game.</p>${WELCOME_ART}<p>We want to know <b>how different instruments feel to play.</b></p>`, { button: 'Start', phase: 'welcome' }));
+    timeline.push({ type: SoundCheckPlugin });
+    timeline.push({ type: SneakPeekPlugin });          // "here are the songs you could get to play"
 
-if (START === 'intro') {
-  timeline.push(screen(`<h1>Part 1: Try out the pianos</h1>
+    if (START === 'intro') {
+      timeline.push(screen(`<h1>Part 1: Try out the pianos</h1>
     <p>Four pianos are in this room. Click each one to unlock it.</p>
     <p>Then, you'll have <b>${fmtMinutes(CONFIG.EXPLORE_S)}</b> of free play to learn how to use each of them.</p>
     <p>You'll use the pianos to play songs later.</p>`, { phase: 'part1_intro', lock_s: 3 }));
-  TOUR_ORDER.forEach((k, i) => timeline.push({ type: TourPlugin, kind: k, tour_index: i }));
-  timeline.push({ type: ExplorePlugin, duration_s: CONFIG.EXPLORE_S, initial: TOUR_ORDER[TOUR_ORDER.length - 1] });
-}
+      TOUR_ORDER.forEach((k, i) => timeline.push({ type: TourPlugin, kind: k, tour_index: i }));
+      timeline.push({ type: ExplorePlugin, duration_s: CONFIG.EXPLORE_S, initial: TOUR_ORDER[TOUR_ORDER.length - 1] });
+    }
 
-if (START === 'intro' || START === 'part2') {
-  timeline.push(screen(`<h1>Part 2: Showtime!</h1>
+    if (START === 'intro' || START === 'part2') {
+      timeline.push(screen(`<h1>Part 2: Showtime!</h1>
     <p>Listen to the target song, then try to play it.</p>
     <p><b>Make sure to try to perform the song all the way through at least once, as well as you can.</b></p>`, { button: "Let's go", phase: 'part2_intro', lock_s: 5 }));
-  // whenever the piano changes: the room, where they click the next piano ("Song n of 8" spaced, "Stage n of 4" massed)
-  // stage = index of that intro; song_in_stage = position after it; piano_visit = earlier songs on this piano
-  // block = which pass through the pianos (blocked-spaced only)
-  const massed = SHOWTIME_ORDER === 'blocked-massed', nStages = massed ? KINDS.length : SHOWTIME_SEQ.length, visits = {};
-  let stage = -1, inStage = 0;
-  SHOWTIME_SEQ.forEach((k, i) => {
-    if (i === 0 || k !== SHOWTIME_SEQ[i - 1]) {
-      stage++; inStage = 0;
-      timeline.push({ type: RoomPickPlugin, kind: k, stage, label: `${massed ? 'Stage' : 'Song'} ${stage + 1} of ${nStages}` });
+      // whenever the piano changes: the room, where they click the next piano ("Song n of 8" spaced, "Stage n of 4" massed)
+      // stage = index of that intro; song_in_stage = position after it; piano_visit = earlier songs on this piano
+      // block = which pass through the pianos (blocked-spaced only)
+      const massed = SHOWTIME_ORDER === 'blocked-massed', nStages = massed ? KINDS.length : SHOWTIME_SEQ.length, visits = {};
+      let stage = -1, inStage = 0;
+      SHOWTIME_SEQ.forEach((k, i) => {
+        if (i === 0 || k !== SHOWTIME_SEQ[i - 1]) {
+          stage++; inStage = 0;
+          timeline.push({ type: RoomPickPlugin, kind: k, stage, label: `${massed ? 'Stage' : 'Song'} ${stage + 1} of ${nStages}` });
+        }
+        timeline.push({
+          type: SongPlugin, kind: k, stage, song_in_stage: inStage++, song_number: i + 1, piano_visit: visits[k] = (visits[k] ?? -1) + 1,
+          block: massed ? null : Math.floor(i / KINDS.length), duration_s: CONFIG.SONG_S
+        });
+      });
     }
-    timeline.push({ type: SongPlugin, kind: k, stage, song_in_stage: inStage++, song_number: i + 1, piano_visit: visits[k] = (visits[k] ?? -1) + 1,
-      block: massed ? null : Math.floor(i / KINDS.length), duration_s: CONFIG.SONG_S });
-  });
-}
 
-timeline.push({ type: ConfettiPlugin, duration_s: 5 });
-timeline.push(screen(`<h2>Great job!</h2><p>Before you finish, answer a few questions about the pianos.</p>`, { phase: 'survey_intro', lock_s: 5 }));
-['ease', 'control', 'enjoy', 'own'].forEach(q => timeline.push({ type: SurveyQPlugin, q }));
-['training', 'keyboard', 'final'].forEach(q => timeline.push({ type: BackgroundPlugin, q }));
+    timeline.push(screen(`<h2>Great job!</h2><p>Before you finish, answer a few questions about the pianos.</p>`, { phase: 'survey_intro', lock_s: 5, confetti: true }));
+    ['ease', 'control', 'enjoy', 'own'].forEach(q => timeline.push({ type: SurveyQPlugin, q }));
+    ['training', 'keyboard', 'final'].forEach(q => timeline.push({ type: BackgroundPlugin, q }));
 
-// Study progress bar: each screen is one step, except the four piano tours, which share one.
-let N_SEGS = 0;
-timeline.forEach((t, i) => { t.seg = (t.type === TourPlugin && i > 0 && timeline[i - 1].type === TourPlugin) ? N_SEGS - 1 : N_SEGS++; });
-function setProgress(seg) {
-  let bar = document.getElementById('progress');
-  if (!bar) { bar = document.createElement('div'); bar.id = 'progress'; document.body.appendChild(bar); }
-  bar.style.width = (seg == null ? 100 : 100 * seg / N_SEGS) + '%';
-}
+    // Study progress bar: each screen is one step, except the four piano tours, which share one.
+    let N_SEGS = 0;
+    timeline.forEach((t, i) => { t.seg = (t.type === TourPlugin && i > 0 && timeline[i - 1].type === TourPlugin) ? N_SEGS - 1 : N_SEGS++; });
+    function setProgress(seg) {
+      let bar = document.getElementById('progress');
+      if (!bar) { bar = document.createElement('div'); bar.id = 'progress'; document.body.appendChild(bar); }
+      bar.style.width = (seg == null ? 100 : 100 * seg / N_SEGS) + '%';
+    }
 
-function showEnd() {
-  setBg(null);
-  const dl = (name, text, mime) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); };
-  const json = jsPsych.data.get().json();
-  document.querySelector('.jspsych-display-element').innerHTML = `<div class="jspsych-content-wrapper"><div class="jspsych-content"><div class="panel center">
+    function showEnd() {
+      setBg(null);
+      const dl = (name, text, mime) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); };
+      const json = jsPsych.data.get().json();
+      document.querySelector('.jspsych-display-element').innerHTML = `<div class="jspsych-content-wrapper"><div class="jspsych-content"><div class="panel center">
     <h1>Thank you!</h1>
     <p class="muted">Prototype: download or copy the data below.</p>
     <div class="row"><button class="btn" id="dj">Data .json</button><button class="btn ghost" id="dc">Data .csv</button><button class="btn ghost" id="cp">Copy JSON</button></div>
     <p class="muted" id="cpmsg" style="min-height:1.5em"></p>
     <textarea rows="8" readonly id="dump" style="font-family:ui-monospace,monospace;font-size:12px"></textarea></div></div></div>`;
-  setProgress(null);
-  document.getElementById('dump').value = json;
-  document.getElementById('dj').onclick = () => dl(`piano-room_${PARTICIPANT}.json`, json, 'application/json');
-  document.getElementById('dc').onclick = () => dl(`piano-room_${PARTICIPANT}.csv`, jsPsych.data.get().csv(), 'text/csv');
-  document.getElementById('cp').onclick = () => navigator.clipboard.writeText(json)
-    .then(() => document.getElementById('cpmsg').textContent = 'Copied to clipboard.')
-    .catch(() => { document.getElementById('dump').select(); document.getElementById('cpmsg').textContent = 'Text selected: press Ctrl/Cmd+C.'; });
-}
+      setProgress(null);
+      document.getElementById('dump').value = json;
+      document.getElementById('dj').onclick = () => dl(`piano-room_${PARTICIPANT}.json`, json, 'application/json');
+      document.getElementById('dc').onclick = () => dl(`piano-room_${PARTICIPANT}.csv`, jsPsych.data.get().csv(), 'text/csv');
+      document.getElementById('cp').onclick = () => navigator.clipboard.writeText(json)
+        .then(() => document.getElementById('cpmsg').textContent = 'Copied to clipboard.')
+        .catch(() => { document.getElementById('dump').select(); document.getElementById('cpmsg').textContent = 'Text selected: press Ctrl/Cmd+C.'; });
+    }
 
-// Load songs.json, then start. Any problem with the file is shown on the page.
-loadSongs().then(() => {
-  if (!SHOWTIME_ORDERS.includes(SHOWTIME_ORDER)) throw new Error(`Unknown showtime order "${SHOWTIME_ORDER}". Use showtime=${SHOWTIME_ORDERS.join(' or showtime=')}.`);
-  SONG_KEYMAP = shuffle(Object.keys(SONGS)).slice(0, 8);
-  SONG_ORDER = shuffle(Object.keys(SONGS));
-  jsPsych.data.addProperties({ song_piano_keymap_part1: SONG_KEYMAP.join(','), song_choice_order: SONG_ORDER.join(','), song_bank: JSON.stringify(SONG_BANK) });
-  jsPsych.run(timeline);
-}).catch(err => {
-  document.body.innerHTML = `<div class="panel" style="max-width:640px;margin:60px auto;border-color:var(--bad)"><h2>The study couldn't start</h2><p>${esc(err.message)}</p></div>`;
-});
-</script>
+    // Load songs.json, then start. Any problem with the file is shown on the page.
+    loadSongs().then(() => {
+      if (!SHOWTIME_ORDERS.includes(SHOWTIME_ORDER)) throw new Error(`Unknown showtime order "${SHOWTIME_ORDER}". Use showtime=${SHOWTIME_ORDERS.join(' or showtime=')}.`);
+      SONG_KEYMAP = shuffle(Object.keys(SONGS)).slice(0, 8);
+      SONG_ORDER = shuffle(Object.keys(SONGS));
+      jsPsych.data.addProperties({ song_piano_keymap_part1: SONG_KEYMAP.join(','), song_choice_order: SONG_ORDER.join(','), song_bank: JSON.stringify(SONG_BANK) });
+      jsPsych.run(timeline);
+    }).catch(err => {
+      document.body.innerHTML = `<div class="panel" style="max-width:640px;margin:60px auto;border-color:var(--bad)"><h2>The study couldn't start</h2><p>${esc(err.message)}</p></div>`;
+    });
+  </script>
 </body>
+
 </html>
