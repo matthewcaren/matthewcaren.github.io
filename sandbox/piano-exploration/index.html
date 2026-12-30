@@ -732,6 +732,25 @@
       border-color: var(--ink);
     }
 
+    .playarea.free {
+      gap: 48px;
+    }
+
+    @media (min-width:1080px) {
+      .playarea.free {
+        flex-wrap: nowrap;
+        margin: 0 -40px;
+      }
+    }
+
+    /* wide screens: room to keep them side by side */
+    @media (max-width:1079px) {
+      .playarea.free {
+        gap: 20px;
+      }
+    }
+
+    /* medium screens: tighter, still side by side down to ~1000 px */
     .playarea.remind {
       justify-content: flex-start;
       margin-top: 8px;
@@ -1017,7 +1036,7 @@
     const CONFIG = {
       BPM: 100,
       KEY_MIDI: [60, 62, 64, 65, 67, 69, 71, 72],            // C major, C4–C5, same for every piano
-      TOUR_FREEPLAY_S: 10,                              // time with each piano on its tour (clock starts at the first key press)
+      TOUR_FREEPLAY_S: 15,                              // time with each piano on its tour (clock starts at the first key press)
       EXPLORE_S: 120,                                   // Part 1 free exploration
       SONG_S: 60,                                       // Part 2 time per song
       SONGS_PER_PIANO: 2,
@@ -1608,7 +1627,7 @@
       trial(display, trial) {
         const L = makeLogger(), T = trial.duration_s;
         display.innerHTML = `<div class="playhead" style="margin-bottom:16px"><p>Now, learn to play each piano! Experiment with each one until you're confident you can play any song on them.</p><span class="clock" id="clock">${fmtTime(T)}</span></div>
-      <div class="playarea"><div class="switchbox"><div class="switchlabel">Switch pianos whenever you like.</div>
+      <div class="playarea free"><div class="switchbox"><div class="switchlabel">Switch pianos whenever you like.</div>
         <div class="chooser" style="margin:0">${ROOM_ORDER.map(k => `<div class="opt" data-k="${k}">${miniPiano(k)}</div>`).join('')}</div></div>
       <div class="center" id="pw"></div></div>
       <div class="songhelp"><button class="btn ghost" id="songhelp">Remind me of some songs I can play</button>
@@ -1918,10 +1937,10 @@
         }
         texts.forEach(([id]) => display.querySelector('#' + id).addEventListener('input', check));
         const result = () => {
-          const r = { phase: 'survey_' + q, display_order: order, rt: Math.round(performance.now() - L.t0), events: L.events };
+          const r = { phase: 'survey_' + q, rt: Math.round(performance.now() - L.t0), events: L.events };
           texts.forEach(([id]) => r[id] = txt(id));
           if (scale) { r[q + '_pos'] = { ...scale.pos }; r[q + '_rank'] = Object.keys(scale.pos).sort((a, b) => scale.pos[a] - scale.pos[b]); r[q + '_initial_order'] = init; }
-          if (q === 'own') r.own_one = own;
+          if (q === 'own') { r.own_one = own; r.own_display_order = order; }
           return r;
         };
         onSkip(() => { if (P) P.destroy(); return result(); });
@@ -1971,7 +1990,7 @@
         followup: 'Can you tell us more about that training? (did you take 1-on-1 lessons or was it a program at school?) What instrument(s) did you learn to play, if any?'
       },
       keyboard: {
-        title: 'Before today, have you ever played a piano or similar keyboard-based musical instrument, specifically?',
+        title: 'Before today, have you ever played a piano or similar keyboard-based musical instrument?',
         followup: 'Can you tell us more about those experiences playing the piano (or similar other instrument)? How long ago was it? How often do you play now?'
       },
     };
